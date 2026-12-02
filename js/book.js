@@ -7,6 +7,15 @@ const slug = new URLSearchParams(location.search).get('b') || '';
 const app = $('#app');
 const S = { biz: null, service: null, staffId: null, staffChosen: false, day: null, slot: null, freeDays: null };
 
+// Воронка: отмечаем шаги визита (без имени и телефона), ошибки не мешают записи
+const VISIT = (() => { try { return crypto.randomUUID(); } catch { return String(Date.now()) + Math.random().toString(36).slice(2, 10); } })();
+const tracked = new Set();
+function track(step) {
+  if (tracked.has(step)) return;
+  tracked.add(step);
+  sb.rpc('track_step', { p_slug: slug, p_visit: VISIT, p_step: step }).then(() => {}, () => {});
+}
+
 brandify();
 init();
 
@@ -16,6 +25,7 @@ async function init() {
   if (error) return fatal('Не удалось загрузить страницу', 'Проверьте интернет и обновите страницу.');
   if (!data) return fatal('Страница не найдена', 'Возможно, ссылка изменилась. Уточните её у бизнеса.');
   S.biz = data;
+  track('open');
   document.title = `Запись — ${data.name}`;
   renderHead();
   if (!data.active) {
@@ -104,7 +114,7 @@ function stepService() {
     btn.innerHTML = `<div class="grow"><b>${esc(s.name)}</b>
       <span class="muted small">${durText(s.duration_min)}${s.description ? ' · ' + esc(s.description) : ''}</span></div>
       ${s.price != null ? `<div class="price">${money(s.price)}</div>` : ''}<span class="muted">›</span>`;
-    btn.onclick = () => { S.service = s; stepStaff(); };
+    btn.onclick = () => { S.service = s; track('service'); stepStaff(); };
     list.append(btn);
   }
 }
@@ -197,7 +207,7 @@ async function pickDay(d) {
       const b = document.createElement('button');
       b.className = 'slot';
       b.textContent = timeStrInTz(s.t, tz);
-      b.onclick = () => { S.slot = s; stepForm(); };
+      b.onclick = () => { S.slot = s; track('time'); stepForm(); };
       $('.slots', g).append(b);
     }
     box.append(g);
@@ -257,6 +267,7 @@ function stepForm() {
       if (/занят/i.test(error.message)) setTimeout(stepTime, 1200);
       return;
     }
+    track('booked');
     store.set('kezek_client', { name, phone });
     const mine = store.get('kezek_bookings', []);
     mine.unshift({ t: data.token, at: S.slot.t, biz: S.biz.name });

@@ -515,6 +515,7 @@ async function renderClients() {
   $('#page').innerHTML = `<div class="page-h"><h2>Клиенты</h2>
       <div class="row"><input class="input" id="q" placeholder="Поиск по имени или телефону" style="min-width:240px"><button class="btn btn-pri" id="add">+ Клиент</button></div></div>
     <div class="grid grid-4 keep-2" id="kpi" style="margin-bottom:14px"></div>
+    <div id="funnel"></div>
     <div class="card" style="padding:0"><div class="table-wrap" id="tbl"><div class="spinner"></div></div></div>`;
   $('#add').onclick = () => clientModal(null);
   let timer;
@@ -527,6 +528,7 @@ async function renderClients() {
       [money(data.revenue) || '0 ₸', 'выручка (пришли)'], [data.new_clients, 'новых клиентов'],
     ].map(([v, l]) => `<div class="card stat flat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
   });
+  if (S.role !== 'manager') drawFunnel(from, to);
   load('');
   async function load(q) {
     const { data, error } = await sb.rpc('owner_clients', { p_search: q || null });
@@ -540,6 +542,27 @@ async function renderClients() {
         <td class="nowrap">${c.last_visit ? fmtDateShort(c.last_visit, tz()) : '—'}</td><td class="nowrap">${c.spent ? money(c.spent) : ''}</td></tr>`).join('')}</tbody></table>`;
     $$('tr[data-id]', box).forEach((tr) => { tr.onclick = () => clientModal(data.find((c) => c.id === tr.dataset.id), () => load($('#q').value)); });
   }
+}
+
+// Воронка онлайн-записи: на каком шаге уходят клиенты
+async function drawFunnel(from, to) {
+  const { data, error } = await sb.rpc('owner_funnel', { p_from: from.toISOString(), p_to: to.toISOString() });
+  const box = $('#funnel');
+  if (error || !data || !box || !data.open) return;
+  const steps = [['open', 'Открыли ссылку'], ['service', 'Выбрали услугу'], ['time', 'Выбрали время'], ['booked', 'Записались'], ['came', 'Пришли']];
+  let worst = null;
+  for (let i = 1; i < 4; i++) {
+    const lost = data[steps[i - 1][0]] - data[steps[i][0]];
+    if (lost > 0 && (!worst || lost > worst.lost)) worst = { i, lost };
+  }
+  box.innerHTML = `<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 10px">Воронка записи за 30 дней</h3>
+    ${steps.map(([k, t], i) => {
+      const v = data[k] || 0, w = Math.max(4, Math.round(v * 100 / data.open));
+      const bad = worst && worst.i === i;
+      return `<div class="row" style="gap:10px;margin:6px 0;align-items:center"><span style="width:130px;flex:none" class="small">${t}</span>
+        <span style="flex:1"><span style="display:block;width:${w}%;background:${bad ? '#C93A3F' : '#0F766E'};color:#fff;border-radius:8px;padding:4px 10px;font-weight:700" class="tnum">${v}</span></span></div>`;
+    }).join('')}
+    ${worst ? `<p class="small" style="margin:10px 0 0">Больше всего уходят между «${steps[worst.i - 1][1]}» и «${steps[worst.i][1]}»: −${worst.lost}. Сюда стоит направить усилия.</p>` : ''}</div>`;
 }
 
 async function clientModal(c, onSaved) {
