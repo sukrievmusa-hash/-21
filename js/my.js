@@ -1,4 +1,4 @@
-import { sb, $, esc, money, toast, toastErr, confirmDlg, humanDate, dateStrInTz, timeStrInTz, telLink, pageUrl, brandify, prepayAmount } from './lib.js?v=20261125l';
+import { sb, $, esc, money, toast, toastErr, confirmDlg, humanDate, dateStrInTz, timeStrInTz, telLink, pageUrl, brandify, prepayAmount } from './lib.js?v=20261202a';
 
 const params = new URLSearchParams(location.search);
 const token = params.get('t') || '';
@@ -57,7 +57,7 @@ function render() {
   })() : '';
 
   app.innerHTML = `${head}
-    <dl class="kv" style="margin:18px 0">
+    <dl class="kv-dl" style="margin:18px 0">
       <dt>Когда</dt><dd>${humanDate(day)}, ${time}</dd>
       ${B.service_name ? `<dt>Услуга</dt><dd>${esc(B.service_name)}</dd>` : ''}
       ${B.staff_name ? `<dt>Мастер</dt><dd>${esc(B.staff_name)}</dd>` : ''}
