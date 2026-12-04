@@ -216,6 +216,7 @@ function menuModal() {
       ${me.business.slug ? `<button data-m="link">${ico('link')}<span>Скопировать ссылку для записи клиентов</span></button>` : ''}
       <button data-m="xls">${ico('xls')}<span>Выгрузить мои оплаты за месяц в Excel</span></button>
       ${me.bot_username ? `<button data-m="tg">${ico('send')}<span>Telegram — ${me.tg ? '<b class="g">подключён</b>' : '<b class="r">не подключён</b>'}</span></button>` : ''}
+      ${window.jzCanInstall && window.jzCanInstall() ? '<button data-m="app"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3M11 18h2"/></svg><span>Установить приложение на телефон</span></button>' : ''}
       <button data-m="pwd">${ico('key')}<span>Сменить пароль</span></button>
       <button data-m="out" class="danger">${ico('out')}<span>Выйти</span></button></div>`,
   });
@@ -224,6 +225,7 @@ function menuModal() {
   on('xls', exportMine);
   on('tg', tgModal);
   on('pwd', passwordModal);
+  on('app', () => window.jzInstall());
   on('out', () => sb.auth.signOut());
 }
 

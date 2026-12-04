@@ -2614,12 +2614,14 @@ function moreSheet() {
     title: S.role === 'manager' ? `Меню · ${S.mgr?.name || ''}` : 'Меню',
     body: `<div class="more-grid">${rest.map(([k, t]) => `<a class="more-it" href="#${k}"><span class="bi">${ICON[k] || '•'}</span>${t}</a>`).join('')}
         <button class="more-it" data-m="share"><span class="bi">🔗</span>Ссылка и QR</button>
-        <button class="more-it" data-m="theme"><span class="bi">🌓</span>Тема: ${esc(th[1])}</button></div>
+        <button class="more-it" data-m="theme"><span class="bi">🌓</span>Тема: ${esc(th[1])}</button>
+        ${window.jzCanInstall && window.jzCanInstall() ? '<button class="more-it" data-m="app"><span class="bi">📲</span>Установить приложение</button>' : ''}</div>
       <button class="btn btn-block" data-m="out" style="margin-top:12px">🚪 Выйти</button>`,
   });
   $$('a.more-it', m.el).forEach((a) => { a.onclick = () => m.close(); });
   $('[data-m=share]', m.el).onclick = () => { m.close(); shareModal(); };
   $('[data-m=theme]', m.el).onclick = () => { m.close(); cycleTheme(); };
+  if ($('[data-m=app]', m.el)) $('[data-m=app]', m.el).onclick = () => { m.close(); window.jzInstall(); };
   $('[data-m=out]', m.el).onclick = () => { m.close(); sb.auth.signOut(); };
 }
 
