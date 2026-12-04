@@ -1,0 +1,43 @@
+{
+  "lang": "ru",
+  "dir": "ltr",
+  "display": "standalone",
+  "background_color": "#F0DAC2",
+  "theme_color": "#F0DAC2",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "id": "./app.html",
+  "start_url": "./app.html",
+  "name": "Jazylam — кабинет",
+  "short_name": "Jazylam",
+  "description": "Кабинет владельца и менеджера: записи, клиенты, касса и доходы."
+}
