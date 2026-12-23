@@ -11,19 +11,24 @@ const DEMO = [
     steps: [['Площадь', 'Какая площадь комнаты?', ['15 м²', '20 м²', '45 м²']], ['Когда', 'Когда нужен монтаж?', ['На этой неделе', 'Через месяц']], ['Ремонт', 'На какой стадии ремонт?', ['Стены готовы', 'Ещё черновой']]] },
   { name: 'Доставка еды', hi: 'Здравствуйте, вы ещё работаете?', first: 'Здравствуйте! Да, принимаем заказы. ', end: 'Заказ записал и передал на кухню. Скоро подтвердим.', done: 'Готово: заказ на кухне',
     steps: [['Заказ', 'Что для вас приготовить?', ['Сет роллов', 'Пицца 30 см']], ['Получение', 'Доставить или заберёте сами?', ['Доставка', 'Самовывоз']], ['Оплата', 'Как удобнее оплатить?', ['Kaspi', 'Наличными']]] },
-  { name: 'Салон', hi: 'Здравствуйте, можно записаться?', first: 'Здравствуйте! Конечно. ', end: 'Записал вас. Накануне пришлю напоминание.', done: 'Готово: клиент записан',
+  { name: 'Салон', hi: 'Здравствуйте, можно записаться?', first: 'Здравствуйте! Запишу вас. ', end: 'Записал вас. Накануне пришлю напоминание.', done: 'Готово: клиент записан',
     steps: [['Услуга', 'На какую услугу?', ['Стрижка', 'Маникюр', 'Окрашивание']], ['День', 'На какой день?', ['Завтра', 'В субботу']], ['Время', 'Какое время удобно?', ['11:00', '15:00', '18:30']]] }
 ];
 const log = $('log'), ans = $('ans'), fields = $('fields'), state = $('state');
 let run = 0;
 const WA = 'https://wa.me/77075269442?text=';
-const wa = (t) => WA + encodeURIComponent('Здравствуйте, Муса! ' + t);
+let biz = '';
+const wa = (t) => WA + encodeURIComponent('Здравствуйте, Муса! ' + (biz ? 'Мой бизнес: ' + biz + '. ' : '') + t);
+let current;
 const say = (t, out) => { const p = el('p', out ? 'o' : '', t), s = el('small', '', '23:12'); if (out) s.append(el('i', '', '✓✓')); p.append(s); log.append(p); log.scrollTop = log.scrollHeight; };
 const bot = (t, id, next) => {
   const d = el('p', 'o dots'); d.append(el('i'), el('i'), el('i')); log.append(d); log.scrollTop = log.scrollHeight;
   setTimeout(() => { if (id !== run) return; d.remove(); say(t, true); next(); }, calm ? 0 : 800);
 };
+// Кнопки ответов меняют высоту чата: последнее сообщение остаётся на виду
+new ResizeObserver(() => { log.scrollTop = log.scrollHeight; }).observe(log);
 function start(d) {
+  current = d;
   const id = ++run, cells = {};
   log.textContent = ans.textContent = fields.textContent = '';
   state.className = 'state'; state.textContent = 'Бот собирает данные'; $('want').hidden = true;
@@ -42,7 +47,7 @@ function start(d) {
       ans.append(b);
     }));
   };
-  ask(0, d.first);
+  ask(0, biz ? d.first.replace('! ', '! Это ' + biz + '. ') : d.first);
 }
 DEMO.forEach((d, i) => {
   const b = el('button', '', d.name); b.type = 'button'; b.setAttribute('aria-pressed', !i);
@@ -50,6 +55,26 @@ DEMO.forEach((d, i) => {
   $('biz').append(b);
 });
 start(DEMO[0]);
+
+/* ---------- Имя бизнеса: сайт подстраивается под посетителя ---------- */
+function setBiz(v) {
+  biz = v.replace(/\s+/g, ' ').trim().slice(0, 24);
+  if (!biz) return;
+  window.BIZ = biz;
+  dispatchEvent(new Event('biz')); // 3D-сцена складывает название из сообщений
+  $('chatName').textContent = biz + ', бот в WhatsApp';
+  document.querySelectorAll('[data-biz]').forEach((x) => { x.textContent = biz; });
+  $('yours').hidden = false;
+  $('endH').textContent = 'Давайте разберём ' + biz;
+  $('write').href = wa('Хочу обсудить бота, CRM или сайт.');
+  const l = el('a', '', 'Теперь посмотрите вашего бота'); l.href = '#bot';
+  $('nameMsg').replaceChildren(l);
+  // Пример разговора подбираем по названию, если оно говорит о деле
+  const n = /барбер|салон|бьюти|beauty|barber|студи|клиник|стомат/i.test(biz) ? 2 : /кафе|кофе|пицц|суши|ролл|доставк|донер|ресторан|food|pizza/i.test(biz) ? 1 : -1;
+  if (n < 0) start(current); else $('biz').querySelectorAll('button')[n].click();
+  calc();
+}
+$('nameForm').onsubmit = (e) => { e.preventDefault(); $('bizName').blur(); setBiz($('bizName').value); };
 
 /* ---------- Доска CRM ---------- */
 const board = $('board'), COL = ['Новые', 'Замер', 'Договор'];
@@ -95,6 +120,10 @@ const calc = () => {
   $('fix').href = wa('У меня около ' + a.value + ' обращений в день, без ответа остаются ' + b.value + ' из 10. Как это исправить?');
 };
 a.oninput = b.oninput = calc; calc();
+
+// Личная ссылка: jazylam.kz/?n=Арман сразу открывает сайт с названием клиента
+const fromLink = new URLSearchParams(location.search).get('n');
+if (fromLink) { $('bizName').value = fromLink.slice(0, 24); setBiz(fromLink); }
 
 /* ---------- Эффекты ---------- */
 if (!calm && matchMedia('(hover:hover)').matches) document.querySelectorAll('.sites a').forEach((s) => {

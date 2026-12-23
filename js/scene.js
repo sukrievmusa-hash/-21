@@ -15,14 +15,14 @@ sun.position.set(4, 7, 9);
 scene.add(sun);
 
 // Облачко сообщения со скруглёнными углами и хвостиком
-function bubble(w, h, r) {
+function bubble(w, h, r, simple) {
   const s = new T.Shape(), x = -w / 2, y = -h / 2;
   s.moveTo(x - 0.16, y);
   s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
   s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
   s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
   s.lineTo(x, y + r); s.lineTo(x - 0.16, y);
-  const g = new T.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 6 });
+  const g = new T.ExtrudeGeometry(s, simple ? { depth: 0.3, bevelEnabled: false, curveSegments: 2 } : { depth: 0.12, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 6 });
   g.center();
   return g;
 }
@@ -106,6 +106,56 @@ const left = bracket('#00C2D4', 1), right = bracket('#EBA043', -1);
 group.add(left, right);
 scene.add(group);
 
+// Название бизнеса посетителя складывается из маленьких сообщений
+const M = 900;
+const mini = new T.InstancedMesh(bubble(0.86, 0.74, 0.2, true), new T.MeshBasicMaterial(), M);
+mini.frustumCulled = false; mini.count = 0;
+group.add(mini);
+const dust = Array.from({ length: M }, () => ({ from: new T.Vector3(), to: new T.Vector3(), delay: Math.random() * 0.5, r: Math.random() * 6 }));
+let name = '', named = 0, namedGoal = 0, dot = 0.1;
+function spell() {
+  if (!name) return;
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+  c.width = 900; c.height = 560;
+  // Длинное название делим на строки по словам
+  const lines = [''], limit = Math.max(8, Math.ceil(name.length / 3));
+  name.split(' ').forEach((w) => { const t = (lines[lines.length - 1] + ' ' + w).trim(); if (t.length > limit && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; });
+  const font = (s) => { g.font = '700 ' + s + 'px "Golos Text", system-ui, sans-serif'; };
+  font(100);
+  const fs = Math.min(100 * 880 / Math.max(...lines.map((l) => g.measureText(l).width)), 540 / lines.length / 1.05, 330);
+  font(fs); g.textAlign = 'center'; g.textBaseline = 'middle';
+  lines.forEach((l, k) => g.fillText(l, 450, 280 + (k - (lines.length - 1) / 2) * fs * 1.05));
+  const d = g.getImageData(0, 0, 900, 560).data;
+  let step = 9, pts;
+  do {
+    pts = [];
+    for (let y = step / 2; y < 560; y += step) for (let x = step / 2; x < 900; x += step) if (d[((y | 0) * 900 + (x | 0)) * 4 + 3] > 120) pts.push([x, y]);
+    step += 0.5;
+  } while (pts.length > M);
+  step -= 0.5;
+  const k = (narrow ? 4.6 : 7.7) / 900, a = new T.Color('#00C2D4'), b = new T.Color('#F7F7F6'), o = new T.Color('#EBA043'), col = new T.Color();
+  dot = step * k * 1.02;
+  mini.count = pts.length;
+  pts.forEach(([x, y], i) => {
+    const it = dust[i], an = Math.random() * 6.28, r = 5 + Math.random() * 6;
+    it.to.set((x - 450) * k, (280 - y) * k, 0.6);
+    it.from.set(Math.cos(an) * r, Math.sin(an) * r * (narrow ? 0.4 : 0.8), (Math.random() - 0.5) * 8);
+    const u = x / 900;
+    mini.setColorAt(i, u < 0.5 ? col.lerpColors(a, b, u * 2) : col.lerpColors(b, o, u * 2 - 1));
+  });
+  mini.instanceColor.needsUpdate = true;
+}
+function setName() {
+  name = window.BIZ || '';
+  if (!name) return;
+  clearTimeout(hint); clearTimeout(auto);
+  pop.hidden = true;
+  spell();
+  named = still ? 1 : 0; namedGoal = 1;
+  setGoal(1);
+  if (still) { pose(); renderer.render(scene, camera); }
+}
+
 const palette = [['#00C2D4', '#001A1D'], ['#F7F7F6', '#0B0B0B'], ['#F7F7F6', '#0B0B0B'], ['#EBA043', '#170C00'], ['#2B2D30', '#FFFFFF']].map((c) => c.map((x) => new T.Color(x)));
 const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 const items = [];
@@ -140,7 +190,8 @@ function pose() {
     p.lerp(it.to, t);
     e.set(it.rot.x + Math.sin(time * it.spin + i) * 0.25, it.rot.y + Math.cos(time * it.spin + i) * 0.3, it.rot.z);
     q.setFromEuler(e).slerp(q0.identity(), t);
-    one.setScalar(1 + it.pop * 0.22);
+    p.z -= named * 7;
+    one.setScalar(Math.max(0.0001, (1 + it.pop * 0.22) * (1 - ease(Math.min(1, named * 1.6)))));
     m.compose(p, q, one);
     mesh.setMatrixAt(i, m); words.setMatrixAt(i, m);
   }
@@ -149,10 +200,23 @@ function pose() {
   left.position.set(-far - (1 - t) * 1.5, (1 - t) * 1.6, -2.6); right.position.set(far + (1 - t) * 1.5, (t - 1) * 1.6, -2.6);
   left.rotation.set((1 - t) * 0.7, (1 - t) * (0.8 + Math.sin(time * 0.4) * 0.5), (1 - t) * 0.5);
   right.rotation.set((t - 1) * 0.6, (t - 1) * (0.7 + Math.cos(time * 0.4) * 0.5), (1 - t) * 0.6);
+  mini.visible = named > 0; mesh.visible = words.visible = named < 0.99;
+  if (mini.visible) {
+    for (let i = 0; i < mini.count; i++) {
+      const it = dust[i], u = ease(Math.min(1, Math.max(0, named * 1.5 - it.delay)));
+      p.lerpVectors(it.from, it.to, u);
+      p.z += Math.sin(time * 1.6 + it.to.x * 1.1) * 0.22 * u;
+      e.set((1 - u) * it.r, (1 - u) * it.r, (1 - u) * it.r * 0.5);
+      one.setScalar(dot * Math.min(1, named * 5));
+      mini.setMatrixAt(i, m.compose(p, q.setFromEuler(e), one));
+    }
+    mini.instanceMatrix.needsUpdate = true;
+  }
   mesh.instanceMatrix.needsUpdate = words.instanceMatrix.needsUpdate = true;
-  group.rotation.set(0.08 + py * 0.12, -0.32 + Math.sin(time * 0.25) * 0.07 + px * 0.22, 0);
+  group.rotation.set(0.08 + py * 0.12, -0.32 * (1 - named * 0.6) + Math.sin(time * 0.25) * 0.07 + px * 0.22, 0);
 }
 
+let wasNarrow = null;
 function size() {
   const w = box.clientWidth, h = box.clientHeight;
   if (!w || !h) return;
@@ -165,6 +229,7 @@ function size() {
   grid(narrow ? 2 : 3, narrow ? 5 : 7, 3);
   group.position.set(narrow ? 0 : 4.9, narrow ? -3.3 : 0, 0);
   group.scale.setScalar(narrow ? 0.72 : 0.75);
+  if (wasNarrow !== narrow) { wasNarrow = narrow; spell(); }
   pose();
   renderer.render(scene, camera);
 }
@@ -177,6 +242,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
   last = now;
   time += dt;
+  named += Math.sign(namedGoal - named) * Math.min(Math.abs(namedGoal - named), dt * 0.6);
   order += Math.sign(goal - order) * Math.min(Math.abs(goal - order), dt * 0.55);
   for (const it of items) it.pop = Math.max(0, it.pop - dt * 1.6);
   pose();
@@ -191,18 +257,22 @@ addEventListener('pointermove', (ev) => { px = ev.clientX / innerWidth - 0.5; py
 const btn = document.getElementById('sort');
 function setGoal(v) {
   goal = v;
-  btn.textContent = v ? 'Вернуть хаос' : 'Навести порядок';
+  btn.textContent = namedGoal ? 'Вернуть вопросы' : v ? 'Вернуть хаос' : 'Навести порядок';
   if (still) { order = v; pose(); renderer.render(scene, camera); }
   play();
 }
 btn.hidden = false;
-btn.onclick = () => { clearTimeout(auto); setGoal(goal ? 0 : 1); };
+btn.onclick = () => {
+  clearTimeout(auto);
+  if (namedGoal) { namedGoal = 0; if (still) named = 0; return setGoal(1); }
+  setGoal(goal ? 0 : 1);
+};
 setGoal(goal);
 const auto = still ? 0 : setTimeout(() => setGoal(1), 2600);
 play();
 
 // Шрифт сайта подгружается позже: переписываем тексты, когда он готов
-document.fonts.load('600 58px "Golos Text"', 'Привет Қанша ұ м²').then(() => { write(); renderer.render(scene, camera); play(); }).catch(() => {});
+document.fonts.load('600 58px "Golos Text"', 'Привет Қанша ұ м²').then(() => { write(); spell(); renderer.render(scene, camera); play(); }).catch(() => {});
 
 // Нажатие на сообщение: показываем вопрос и ответ бота
 const ray = new T.Raycaster(), v = new T.Vector2(), pop = document.getElementById('talk');
@@ -218,7 +288,7 @@ let hide = 0;
 box.addEventListener('click', (ev) => {
   const n = hit(ev), r = box.getBoundingClientRect();
   clearTimeout(hint);
-  if (n < 0) { pop.hidden = true; return; }
+  if (n < 0 || namedGoal) { pop.hidden = true; return; }
   open(n, ev.clientX - r.left, ev.clientY - r.top);
 });
 function open(n, x, y) {
@@ -244,5 +314,8 @@ let tick = 0;
 box.addEventListener('pointermove', (ev) => {
   if (ev.pointerType !== 'mouse' || ev.timeStamp - tick < 80) return;
   tick = ev.timeStamp;
-  box.style.cursor = hit(ev) < 0 ? '' : 'pointer';
+  box.style.cursor = namedGoal || hit(ev) < 0 ? '' : 'pointer';
 });
+
+addEventListener('biz', setName);
+setName();
