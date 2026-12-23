@@ -12,7 +12,7 @@ const scene = new T.Scene(), camera = new T.PerspectiveCamera(38, 1, 0.1, 80);
 camera.position.z = 17;
 
 /* ---------- Фигуры: точки, куда прилетают сообщения ---------- */
-const N = innerWidth < 900 ? 460 : 820;
+const N = innerWidth < 900 ? 300 : 520;
 const rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 // Равномерно расставляет точки вдоль отрезков [x1,y1,z1, x2,y2,z2]
 function lines(segs, n, thick) {
@@ -35,7 +35,7 @@ const fill = (x, y, w, h, n) => Array.from({ length: n }, () => [x + (rnd() - 0.
 
 const shapes = {
   // До первого раздела сообщения разбросаны
-  chaos: () => Array.from({ length: N }, () => [(rnd() - 0.5) * 22, (rnd() - 0.5) * 13, (rnd() - 0.5) * 9]),
+  chaos: () => Array.from({ length: N }, () => [(rnd() - 0.5) * 10, (rnd() - 0.5) * 9, (rnd() - 0.5) * 3]),
   // Бот: облачко с тремя точками «печатает»
   bot: () => {
     const n = Math.round(N * 0.2), dots = [-1.9, 0, 1.9].flatMap((x) => Array.from({ length: n }, () => { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 0.62; return [x + Math.cos(a) * r, 0.5 + Math.sin(a) * r, (rnd() - 0.5) * 0.7]; }));
@@ -82,20 +82,18 @@ geo.setAttribute('a', from); geo.setAttribute('b', to);
 geo.setAttribute('seed', new T.InstancedBufferAttribute(Float32Array.from({ length: N * 3 }, rnd), 3));
 geo.instanceCount = N;
 
-const U = { t: { value: 0 }, time: { value: 0 }, size: { value: 0.34 } };
+const U = { t: { value: 0 }, size: { value: 0.34 } };
 const mat = new T.ShaderMaterial({
   uniforms: U,
   vertexShader: `
-    attribute vec3 a, b, seed; uniform float t, time, size; varying vec3 col;
+    attribute vec3 a, b, seed; uniform float t, size; varying vec3 col;
     mat3 rot(vec3 r) { vec3 c = cos(r), s = sin(r);
       return mat3(c.z, s.z, 0., -s.z, c.z, 0., 0., 0., 1.) * mat3(c.y, 0., -s.y, 0., 1., 0., s.y, 0., c.y) * mat3(1., 0., 0., 0., c.x, s.x, 0., -s.x, c.x); }
     void main() {
       float u = clamp(t * 1.5 - seed.x * .5, 0., 1.); u = u * u * (3. - 2. * u);
       float fly = sin(u * 3.14159);
-      vec3 p = mix(a, b, u) + (seed - .5) * vec3(9., 7., 9.) * fly;
-      float w = fly * 1.6; p.xz = mat2(cos(w), sin(w), -sin(w), cos(w)) * p.xz;
-      p.y += sin(time * .9 + seed.y * 6.28) * .07;
-      mat3 r = rot((seed - .5) * (.7 + fly * 7.));
+      vec3 p = mix(a, b, u) + (seed - .5) * vec3(1.6, 1.6, 2.) * fly;
+      mat3 r = rot((seed - .5) * (.5 + fly * 1.2));
       vec3 n = normalize(mat3(modelViewMatrix) * r * normal);
       // Цвета аватарки: слева бирюзовый, справа оранжевый
       col = mix(vec3(0., .76, .83), vec3(.92, .63, .26), step(0., p.x + (seed.z - .5) * 2.4)) * (.62 + .42 * max(0., dot(n, normalize(vec3(.3, .5, .9)))));
@@ -135,8 +133,8 @@ function size() {
   measure(); draw();
 }
 
-const BASE = [0.5, 0.26, 0.26, 0.42, 0.3, 0.26, 0.6]; // на чёрных разделах фигура заметнее
-let stage = 0, seg = -1, way = 0, time = 0;
+const BASE = [0, 0.14, 0.14, 0.22, 0.14, 0.14, 0.34]; // на чёрных разделах фигура заметнее
+let stage = 0, seg = -1, way = 0;
 function draw() {
   const i = Math.min(order.length - 2, Math.floor(stage)), f = stage - i;
   if (i !== seg) {
@@ -144,33 +142,31 @@ function draw() {
     from.array.set(cloud[i]); to.array.set(cloud[i + 1]);
     from.needsUpdate = to.needsUpdate = true;
   }
-  U.t.value = f; U.time.value = time;
+  U.t.value = f;
   // Фигура чуть поворачивается вслед за прокруткой
-  mesh.rotation.set(Math.sin(way * 0.9) * 0.12, Math.sin(way * 1.3) * 0.55 + Math.sin(time * 0.3) * 0.08, 0);
+  mesh.rotation.set(Math.sin(way * 0.9) * 0.12, Math.sin(way * 1.3) * 0.3, 0);
   mesh.position.set(narrow ? 0 : halfW * 0.48, Math.sin(way) * 0.5, 0);
   mesh.scale.setScalar(narrow ? Math.min(0.62, halfW / 5.4) : 1);
-  // Между разделами фигура яркая, под текстом бледнеет
+  // Фон не спорит с текстом: под ним фигура едва видна, между разделами чуть заметнее
   const fly = Math.sin(Math.min(1, Math.max(0, f)) * Math.PI);
   const calm = BASE[i] + (BASE[i + 1] - BASE[i]) * f;
-  canvas.style.opacity = (calm + fly * ((narrow ? 0.62 : 0.86) - calm)).toFixed(3);
+  canvas.style.opacity = ((calm + fly * 0.1) * (narrow ? 0.75 : 1)).toFixed(3);
   renderer.render(scene, camera);
 }
 
-let raf = 0, last = 0, slow = 0, count = 0, skip = false;
+let raf = 0, last = 0, slow = 0, count = 0;
 function frame(now) {
   raf = 0;
   const gap = now - last, dt = Math.min(0.05, gap / 1000);
   last = now;
-  // Слабый телефон: сначала снижаем чёткость, потом число сообщений, потом рисуем только при прокрутке
+  // Слабый телефон: сначала снижаем чёткость, потом число сообщений
   if (gap < 250 && ++count > 5) slow += (gap - slow) * 0.06;
-  if (count > 50 && slow > 25 && level < 3) { level++; count = 0; slow = 0; if (level === 1) return size(), play(); if (level === 2) geo.instanceCount = Math.round(N * 0.55); }
-  time += dt;
+  if (count > 50 && slow > 25 && level < 2) { level++; count = 0; slow = 0; if (level === 1) return size(), play(); if (level === 2) geo.instanceCount = Math.round(N * 0.55); }
   const g = goal(), w = scrollY / vh, moving = Math.abs(g - stage) > 0.002 || Math.abs(w - way) > 0.002;
   const k = 1 - Math.exp(-dt * 7);
   stage += (g - stage) * k; way += (w - way) * k;
-  skip = !moving && !skip; // без прокрутки хватает половины кадров
-  if (!skip) draw();
-  if (moving || level < 3) play();
+  draw();
+  if (moving) play(); // листание закончилось, фон замирает
 }
 const shown = () => scrollY + vh > heroEnd && !document.hidden;
 function play() {
