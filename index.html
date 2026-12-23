@@ -72,16 +72,70 @@ section{padding:60px 0}
 .menu .h{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+html{scroll-padding-top:76px}
+.bar{position:sticky;top:0;z-index:20;background:rgba(243,239,231,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid transparent}
+.bar.s{border-color:var(--line)}
+nav.w{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px}
+.menu a{padding:8px 0;border-bottom:2px solid transparent}
+.menu a.cur{border-color:var(--blue)}
+.menu a.go{background:var(--ink);color:var(--white);padding:9px 16px;border-radius:8px;border:0}
+.menu a.go:hover{background:var(--blue);color:var(--white)}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+.b{min-height:48px;text-align:center;transition:background-color .2s,border-color .2s,transform .1s}
+.b:active{transform:scale(.98)}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button,.pick span{flex:1;min-height:40px;font:500 14px Onest,system-ui,sans-serif;background:transparent;color:var(--stone);border:1px solid var(--line);border-radius:999px;cursor:pointer;padding:8px 12px}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.msg{min-height:82px;width:88%}
+.flow{box-shadow:0 24px 48px -32px rgba(28,27,24,.35)}
+.flow li{position:relative;padding:10px 0}
+.flow li:not(:last-child):after{content:"";position:absolute;left:5px;top:31px;bottom:-12px;width:2px;background:var(--line);transition:background .3s}
+.flow li.on:has(+li.on):after{background:var(--blue)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+.head p{color:var(--stone);max-width:26em}
+.work{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pr{text-decoration:none;display:block}
+.shot{aspect-ratio:4/3;border:1px solid var(--line);border-radius:12px;background:var(--white);overflow:hidden;margin-bottom:14px;display:grid;place-items:center}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pr.empty .shot{border:1.5px dashed #BDB4A3;background:transparent}
+.sk{width:62%;display:grid;gap:10px;opacity:.75}
+.sk i{display:block;height:12px;border-radius:4px;background:var(--line)}
+.sk.crm i:nth-child(odd){width:70%}
+.sk.bot i{width:70%;height:26px;border-radius:12px}.sk.bot i:nth-child(even){justify-self:end}
+.sk.site{grid-template-columns:1fr 1fr}.sk.site i:first-child{grid-column:1/-1;height:54px}.sk.site i{height:34px}
+.pr p{color:var(--stone);font-size:15px;margin-top:2px}
+a.pr:hover h3{color:var(--blue)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:20px 0;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:22px;line-height:1;color:var(--blue)}
+details[open] summary:after{content:"−"}
+details p{color:var(--stone);padding-bottom:20px;max-width:36em}
+.pick{border:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick legend{font-size:15px;margin-bottom:8px}
+.pick label{display:block;position:relative}
+.pick input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.pick span{display:grid;place-items:center;border-radius:8px;min-height:48px;color:var(--ink);background:var(--white)}
+.pick input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.pick input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:820px){
+.menu a:not(.go){display:none}
+.btns .b{flex:1 1 100%}
+.hero .sub{margin:18px 0 24px}
+.work{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px 8px;scroll-padding:0 24px;gap:16px}
+.pr{scroll-snap-align:start}
+}
 </style>
 </head>
 <body>
-<nav class="w">
+<div class="bar" id="bar"><nav class="w">
   <a class="logo" href="./">Jazylam</a>
   <div class="menu">
-    <a class="h" href="#services">Услуги</a><a class="h" href="#how">Как работаю</a><a class="h" href="zapis.html">Онлайн-запись</a>
-    <a href="#contact">Написать</a>
+    <a href="#services">Услуги</a><a href="#work">Проекты</a><a href="#how">Как работаю</a><a href="zapis.html">Онлайн-запись</a>
+    <a class="go" href="#contact">Написать</a>
   </div>
-</nav>
+</nav></div>
 
 <header class="w hero">
   <div>
@@ -93,7 +147,8 @@ section{padding:60px 0}
     </div>
   </div>
   <div class="flow">
-    <p class="msg">Здравствуйте! Можно записаться на завтра?</p>
+    <div class="tabs" role="group" aria-label="Пример для бизнеса"><button type="button" aria-pressed="true">Салон</button><button type="button" aria-pressed="false">Автосервис</button><button type="button" aria-pressed="false">Магазин</button></div>
+    <p class="msg" id="msg">Здравствуйте! Можно записаться на завтра?</p>
     <ol id="steps" aria-live="polite">
       <li class="on"><i></i>Заявка пришла в Telegram</li>
       <li><i></i>Клиент сохранён в CRM</li>
@@ -115,6 +170,11 @@ section{padding:60px 0}
   </div>
 </div></section>
 
+<section id="work"><div class="w">
+  <div class="head"><h2>Проекты</h2><p>Здесь появятся работы, которые можно открыть и посмотреть.</p></div>
+  <div class="work" id="projects"></div>
+</div></section>
+
 <section id="how"><div class="w split">
   <h2>Сначала результат</h2>
   <ol class="steps">
@@ -122,6 +182,11 @@ section{padding:60px 0}
     <li><div><h3>Показываю рабочий вариант</h3><p>Вы пробуете его на своих задачах. Цену и условия согласуем заранее.</p></div></li>
     <li><div><h3>Решаете сами</h3><p>Подходит — запускаем и дорабатываем. Не приносит пользы — можете отказаться.</p></div></li>
   </ol>
+</div></section>
+
+<section><div class="w split">
+  <h2>Частые вопросы</h2>
+  <div><details><summary>Сколько это стоит?</summary><p>Зависит от задачи. Сначала разбираем, что нужно, и согласуем цену до начала работы.</p></details><details><summary>Мне нужно разбираться в технике?</summary><p>Нет. Достаточно телефона. Покажу, где что нажимать.</p></details><details><summary>Что нужно от меня для начала?</summary><p>Расскажите, чем занимаетесь и где сейчас теряются заявки или время. Этого достаточно для первого разговора.</p></details><details><summary>А если не понравится?</summary><p>Показываю рабочий вариант, вы пробуете. Если пользы нет, можете отказаться. Условия обсуждаем заранее.</p></details></div>
 </div></section>
 
 <section class="ready"><div class="w split">
@@ -135,6 +200,7 @@ section{padding:60px 0}
 <section id="contact"><div class="w split">
   <div><h2>Расскажите о задаче</h2><p style="color:var(--stone);margin-top:14px">Откроется WhatsApp с готовым сообщением. Отправите его сами.</p></div>
   <form id="form">
+    <fieldset class="pick"><legend>Что нужно</legend><label><input type="radio" name="k" value="CRM" checked><span>CRM</span></label><label><input type="radio" name="k" value="Бот"><span>Бот</span></label><label><input type="radio" name="k" value="Сайт"><span>Сайт</span></label></fieldset>
     <label>Ваше имя<input name="n" autocomplete="name" required></label>
     <label>Чем занимается бизнес<input name="b" placeholder="Например: автосервис в Таразе"></label>
     <label>Что хотите улучшить<textarea name="t" required></textarea></label>
@@ -148,14 +214,39 @@ section{padding:60px 0}
   <span><a href="app.html">Вход в кабинет</a><a href="terms.html">Оферта</a><a href="terms.html#privacy">Конфиденциальность</a></span>
 </div></footer>
 
+<script src="js/projects.js"></script>
 <script>
 var li=document.querySelectorAll('#steps li'),next=document.getElementById('next'),k=0;
-next.onclick=function(){
-  if(k===li.length-1){k=0;li.forEach(function(e,i){e.classList.toggle('on',!i)})}else li[++k].classList.add('on');
-  next.textContent=k===li.length-1?'Показать сначала':'Что дальше?';
-};
+var DEMO=[
+ ['Здравствуйте! Можно записаться на завтра?',['Заявка пришла в Telegram','Клиент сохранён в CRM','Время занято в расписании','Напоминание отправлено','Оплата отмечена']],
+ ['Стучит подвеска. Когда можно заехать?',['Заявка пришла в Telegram','Машина и клиент в CRM','Мастеру назначено время','Напоминание отправлено','Ремонт и оплата отмечены']],
+ ['Есть в наличии? Нужна доставка.',['Заказ пришёл в Telegram','Покупатель сохранён в CRM','Товар отложен','Клиенту отправлен статус','Оплата отмечена']]];
+function step(n){k=n;li.forEach(function(e,i){e.classList.toggle('on',i<=k)});next.textContent=k===li.length-1?'Показать сначала':'Что дальше?'}
+next.onclick=function(){step(k===li.length-1?0:k+1)};
+var tabs=document.querySelectorAll('.tabs button');
+tabs.forEach(function(t,i){t.onclick=function(){
+  tabs.forEach(function(x){x.setAttribute('aria-pressed',x===t)});
+  document.getElementById('msg').textContent=DEMO[i][0];
+  li.forEach(function(e,j){e.lastChild.textContent=DEMO[i][1][j]});step(0);
+}});
+var TYPE={crm:'CRM',bot:'Telegram-бот',site:'Сайт'};
+(window.PROJECTS||[]).forEach(function(p){
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+  var c=el(p.name&&p.link?'a':'div','pr'+(p.name?'':' empty')),sh=el('div','shot');
+  if(p.name&&p.link)c.href=p.link;
+  if(p.image){var im=el('img');im.src=p.image;im.alt=p.name;im.loading='lazy';sh.appendChild(im)}
+  else{var sk=el('div','sk '+p.type);for(var i=0;i<(p.type==='site'?5:4);i++)sk.appendChild(el('i'));sh.appendChild(sk)}
+  c.append(sh,el('h3','',p.name||TYPE[p.type]),el('p','',p.name?p.about:'Скоро здесь будет проект'));
+  document.getElementById('projects').appendChild(c);
+});
+var bar=document.getElementById('bar');
+addEventListener('scroll',function(){bar.classList.toggle('s',scrollY>8)},{passive:true});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)document.querySelectorAll('.menu a:not(.go)').forEach(function(a){a.classList.toggle('cur',a.hash==='#'+e.target.id)})})},{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('section').forEach(function(x){io.observe(x)});
+}
 document.getElementById('form').onsubmit=function(e){
-  e.preventDefault();var f=e.target,m='Здравствуйте, Муса! Меня зовут '+f.n.value+'.'+(f.b.value?' Бизнес: '+f.b.value+'.':'')+' Задача: '+f.t.value;
+  e.preventDefault();var f=e.target,m='Здравствуйте, Муса! Меня зовут '+f.elements.n.value+'. Нужно: '+f.elements.k.value+'.'+(f.elements.b.value?' Бизнес: '+f.elements.b.value+'.':'')+' Задача: '+f.elements.t.value;
   location.href='https://wa.me/77075269442?text='+encodeURIComponent(m);
 };
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
