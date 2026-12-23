@@ -1,0 +1,100 @@
+// Главная: демо бота, доска CRM, калькулятор, мелкие эффекты.
+{
+const $ = (i) => document.getElementById(i);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+const press = (all, b) => all.forEach((x) => x.setAttribute('aria-pressed', x === b));
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Демо бота ---------- */
+const DEMO = [
+  { name: 'Потолки', hi: 'Здравствуйте, сколько стоит натяжной потолок?', first: 'Здравствуйте! Помогу посчитать. ', end: 'Спасибо, всё записал. Передаю замерщику, он свяжется с вами.', done: 'Готово: нужен замер',
+    steps: [['Площадь', 'Какая площадь комнаты?', ['15 м²', '20 м²', '45 м²']], ['Когда', 'Когда нужен монтаж?', ['На этой неделе', 'Через месяц']], ['Ремонт', 'На какой стадии ремонт?', ['Стены готовы', 'Ещё черновой']]] },
+  { name: 'Доставка еды', hi: 'Здравствуйте, вы ещё работаете?', first: 'Здравствуйте! Да, принимаем заказы. ', end: 'Заказ записал и передал на кухню. Скоро подтвердим.', done: 'Готово: заказ на кухне',
+    steps: [['Заказ', 'Что для вас приготовить?', ['Сет роллов', 'Пицца 30 см']], ['Получение', 'Доставить или заберёте сами?', ['Доставка', 'Самовывоз']], ['Оплата', 'Как удобнее оплатить?', ['Kaspi', 'Наличными']]] },
+  { name: 'Салон', hi: 'Здравствуйте, можно записаться?', first: 'Здравствуйте! Конечно. ', end: 'Записал вас. Накануне пришлю напоминание.', done: 'Готово: клиент записан',
+    steps: [['Услуга', 'На какую услугу?', ['Стрижка', 'Маникюр', 'Окрашивание']], ['День', 'На какой день?', ['Завтра', 'В субботу']], ['Время', 'Какое время удобно?', ['11:00', '15:00', '18:30']]] }
+];
+const log = $('log'), ans = $('ans'), fields = $('fields'), state = $('state');
+let run = 0;
+const say = (t, out) => { log.append(el('p', out ? 'o' : '', t)); log.scrollTop = log.scrollHeight; };
+const bot = (t, id, next) => {
+  const d = el('p', 'o dots', '•••'); log.append(d); log.scrollTop = log.scrollHeight;
+  setTimeout(() => { if (id !== run) return; d.remove(); say(t, true); next(); }, calm ? 0 : 800);
+};
+function start(d) {
+  const id = ++run, cells = {};
+  log.textContent = ans.textContent = fields.textContent = '';
+  state.className = 'state'; state.textContent = 'Бот собирает данные';
+  d.steps.forEach(([k]) => { const r = el('div'); cells[k] = el('dd', '', '…'); r.append(el('dt', '', k), cells[k]); fields.append(r); });
+  say(d.hi);
+  const ask = (i, pre) => {
+    if (i === d.steps.length) return bot(d.end, id, () => {
+      state.classList.add('ok'); state.textContent = d.done;
+      const b = el('button', '', 'Пройти ещё раз'); b.type = 'button'; b.onclick = () => start(d); ans.append(b);
+    });
+    const [k, q, opts] = d.steps[i];
+    bot(pre + q, id, () => opts.forEach((o) => {
+      const b = el('button', '', o); b.type = 'button';
+      b.onclick = () => { ans.textContent = ''; say(o); cells[k].textContent = o; cells[k].className = 'new'; ask(i + 1, ''); };
+      ans.append(b);
+    }));
+  };
+  ask(0, d.first);
+}
+DEMO.forEach((d, i) => {
+  const b = el('button', '', d.name); b.type = 'button'; b.setAttribute('aria-pressed', !i);
+  b.onclick = () => { press($('biz').querySelectorAll('button'), b); start(d); };
+  $('biz').append(b);
+});
+start(DEMO[0]);
+
+/* ---------- Доска CRM ---------- */
+const board = $('board'), COL = ['Новые', 'Замер', 'Договор'];
+const people = [['Айгуль', '45 м²', 0, 'в WhatsApp'], ['Данияр', '20 м²', 0, 'в тетради'], ['Марина', '62 м²', 1, 'в памяти'], ['Ержан', '33 м²', 0, 'в звонках'], ['Ольга', '18 м²', 1, 'на листке']];
+const spot = [[.02, .06, -7], [.62, .02, 5], [.36, .4, -3], [.94, .42, 7], [.12, .74, 5]];
+let messy = true;
+const cols = COL.map((n) => { const c = el('div', 'col', n); c.append(el('span')); board.append(c); return c; });
+const cards = people.map((p) => {
+  const c = el('button', 'card'); c.type = 'button'; c.append(el('b', '', p[0]), el('small'));
+  c.onclick = () => { if (messy) return set(false); p[2] = (p[2] + 1) % 3; place(); };
+  board.append(c); return c;
+});
+function place() {
+  const W = board.clientWidth, sm = W < 640, gap = sm ? 8 : 20, cw = (W - gap * 2) / 3, pad = sm ? 6 : 14, top = sm ? 44 : 64, h = sm ? 56 : 76, n = [0, 0, 0], H = top + 5 * (h + 8) + pad;
+  board.style.height = H + 'px';
+  board.classList.toggle('mess', messy);
+  cols.forEach((c, i) => { c.style.left = i * (cw + gap) + 'px'; c.style.width = cw + 'px'; });
+  cards.forEach((c, i) => {
+    const p = people[i], w = cw - pad * 2;
+    c.style.width = w + 'px'; c.style.height = h + 'px';
+    c.lastChild.textContent = messy ? p[3] : p[1];
+    c.classList.toggle('done', !messy && p[2] === 2);
+    c.setAttribute('aria-label', messy ? p[0] + ', ' + p[3] : p[0] + ', ' + p[1] + ', этап: ' + COL[p[2]] + '. Перевести дальше');
+    const s = spot[i], k = n[p[2]]++;
+    c.style.transform = messy ? `translate(${s[0] * (W - w)}px,${s[1] * (H - h) + 10}px) rotate(${s[2]}deg)` : `translate(${p[2] * (cw + gap) + pad}px,${top + k * (h + 8)}px)`;
+  });
+  cols.forEach((c, i) => { c.lastChild.textContent = n[i]; });
+}
+const sw = $('sw').querySelectorAll('button');
+function set(v) { messy = v; press(sw, sw[v ? 0 : 1]); $('hint').textContent = v ? 'Клиенты записаны где попало. Включите CRM.' : 'Нажмите на клиента, и он перейдёт на следующий этап.'; place(); }
+sw[0].onclick = () => set(true); sw[1].onclick = () => set(false);
+new ResizeObserver(place).observe(board);
+set(true);
+
+/* ---------- Калькулятор ---------- */
+const a = $('perDay'), b = $('missed');
+const calc = () => {
+  $('perDayV').textContent = a.value; $('missedV').textContent = b.value + ' из 10';
+  $('lost').textContent = Math.round(a.value * 30 * b.value / 10).toLocaleString('ru-RU');
+};
+a.oninput = b.oninput = calc; calc();
+
+/* ---------- Эффекты ---------- */
+if (!calm && matchMedia('(hover:hover)').matches) document.querySelectorAll('.sites a').forEach((s) => {
+  s.onpointermove = (e) => { const r = s.getBoundingClientRect(); s.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 34 + 'deg'); s.style.setProperty('--rx', -((e.clientY - r.top) / r.height - .5) * 22 + 'deg'); };
+  s.onpointerleave = () => { s.style.removeProperty('--ry'); s.style.removeProperty('--rx'); };
+});
+const tenIO = new IntersectionObserver((x) => { if (x[0].isIntersecting) { $('ten').classList.add('on'); tenIO.disconnect(); } }, { threshold: .4 });
+tenIO.observe($('ten'));
+addEventListener('scroll', () => { const h = document.documentElement.scrollHeight - innerHeight; $('prog').style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`; }, { passive: true });
+}

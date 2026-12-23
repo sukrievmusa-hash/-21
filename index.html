@@ -8,256 +8,104 @@
 <meta name="description" content="Бот отвечает клиентам в WhatsApp, CRM хранит каждую заявку, сайт показывает товар и цены. Реальные работы: NS натяжные потолки, Rollmi, BEY Perfume, Jannatti.">
 <meta property="og:title" content="Заявки без потерь">
 <meta property="og:description" content="Боты для WhatsApp, CRM и сайты. Посмотрите, что уже работает.">
-<meta name="theme-color" content="#0B3B2E">
+<meta name="theme-color" content="#06281F">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--deep:#0B3B2E;--ink:#12211C;--mute:#56645E;--line:#DCE4E0;--soft:#EEF4F1;--go:#25D366;--bad:#C8402E}
-*{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:20px}
-body{background:#fff;color:var(--ink);font:17px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}ul,ol{list-style:none}img{display:block;width:100%;height:auto}
-:focus-visible{outline:3px solid var(--go);outline-offset:3px}
-h1,h2,h3{text-wrap:balance;letter-spacing:-.025em;line-height:1.08;font-weight:700}
-h1{font-size:clamp(42px,6.6vw,84px);letter-spacing:-.045em;line-height:.98}
-h2{font-size:clamp(30px,4.4vw,54px);letter-spacing:-.035em}
-h3{font-size:22px}
-p{text-wrap:pretty}
-.w{max-width:1160px;margin:0 auto;padding:0 24px}
-.lead{font-size:clamp(18px,1.8vw,21px);color:var(--mute);max-width:32em;margin-top:18px}
-section{padding:112px 0}
-.b{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;border-radius:999px;font:600 17px "Golos Text",system-ui,sans-serif;text-decoration:none;text-align:center;border:1.5px solid currentColor;background:none;color:inherit;cursor:pointer}
-.b.p{background:var(--go);border-color:var(--go);color:#062418}
-.b.p:hover{background:#45E07F;border-color:#45E07F}
-.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-
-.top{background:var(--deep);color:#fff}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:max(20px,env(safe-area-inset-top));padding-bottom:20px}
-.bar b{font-size:20px;letter-spacing:-.02em}
-.bar nav{display:flex;gap:26px;font-size:16px}
-.bar a{text-decoration:none;padding:10px 0}.bar a:hover{color:var(--go)}
-.hero{display:grid;grid-template-columns:1fr 1.08fr;gap:56px;align-items:center;padding-top:48px;padding-bottom:104px}
-.top .lead{color:#C9DAD3}
-
-.live{display:grid;grid-template-columns:1.25fr 1fr;align-items:end}
-.phone{background:#E7E0D6;border-radius:28px;border:7px solid #041C15;overflow:hidden;color:var(--ink)}
-.phone header{background:#fff;padding:12px 16px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px}
-.phone header i{width:30px;height:30px;border-radius:50%;background:var(--deep);flex:none}
-.phone header small{display:block;font-weight:400;font-size:13px;color:var(--mute);line-height:1.2}
-.msgs{padding:14px 12px 18px;display:grid;gap:8px;font-size:15px;line-height:1.35}
-.msgs p{max-width:88%;padding:8px 12px;border-radius:12px;background:#fff;justify-self:start}
-.msgs .o{background:#D5F6C9;justify-self:end}
-.crm{background:#fff;color:var(--ink);border-radius:18px;padding:18px;margin:0 0 28px -28px;position:relative;box-shadow:0 24px 50px -18px rgba(0,0,0,.55)}
-.crm h3{font-size:17px;letter-spacing:-.01em;margin-bottom:8px}
-.crm dl div{padding:8px 0;border-top:1px solid var(--line)}
-.crm dt{font-size:13px;color:var(--mute);line-height:1.3}
-.crm dd{font-weight:600;font-size:16px;line-height:1.3}
-.crm .tag{display:inline-block;margin-top:8px;background:var(--go);color:#062418;font-weight:600;font-size:14px;border-radius:999px;padding:5px 12px}
-.s{transition:opacity .35s,transform .35s}
-.play .s{opacity:0;transform:translateY(8px)}
-.play .s.on{opacity:1;transform:none}
-.cap{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:#C9DAD3;margin-top:12px}
-.cap button{font:500 14px "Golos Text",system-ui,sans-serif;background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer}
-
-.shots{position:relative;margin:48px 0 0;padding-right:9%}
-.shots .wide{border-radius:18px;aspect-ratio:16/10;object-fit:cover}
-.shots .tall{position:absolute;right:0;bottom:-48px;width:23%;border-radius:22px;border:6px solid #fff;box-shadow:0 24px 50px -18px rgba(18,33,28,.5)}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:96px}
-.nums b{display:block;font-size:clamp(50px,7vw,88px);line-height:1;letter-spacing:-.05em;color:#0A7A4B}
-.nums p{margin-top:8px;max-width:15em}
-.src{font-size:15px;color:var(--mute);margin-top:28px}
-.did{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}
-.did p{color:var(--mute);margin-top:8px}
-.did a{display:inline-block;padding:10px 0;font-weight:600;text-underline-offset:4px;color:#0A6B43}
-
-.why{background:var(--soft)}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px}
-.cmp>div{background:#fff;border-radius:22px;padding:30px}
-.cmp .good{background:var(--deep);color:#fff}
-.cmp h3{margin-bottom:18px}
-.tl li{display:grid;grid-template-columns:64px 1fr;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
-.tl time{font-weight:600;font-variant-numeric:tabular-nums}
-.good .tl li{border-color:#2A5A4B}
-.tl li:last-child{font-weight:600}
-.cmp .bad .tl li:last-child{color:var(--bad)}
-.good .tl li:last-child{color:#6BEB9C}
-.why+.why{padding-top:0}
-.mess{display:grid;gap:10px}
-.mess li{background:var(--soft);border-radius:12px;padding:12px 16px}
-.mess li:nth-child(even){margin-left:36px}.mess li:nth-child(3n){margin-right:36px}
-.mess small,.rows small{display:block;font-size:14px;color:var(--mute)}
-.rows li{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid #2A5A4B}
-.rows b{font-weight:600}.rows small{color:#B5CCC3}
-.rows span{font-size:14px;font-weight:600;border-radius:999px;padding:5px 12px;background:#1D5342;white-space:nowrap}
-.rows .hot{background:var(--go);color:#062418}
-.sum{margin-top:18px;font-weight:600}
-
-.shops{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:44px}
-.shops a{text-decoration:none;display:block}
-.shops img{aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:22px;margin-bottom:18px;transition:transform .3s}
-.shops a:hover img{transform:translateY(-6px)}
-.shops p{color:var(--mute);margin-top:6px}
-.shops span{display:inline-block;margin-top:8px;font-weight:600;color:#0A6B43;text-decoration:underline;text-underline-offset:4px}
-
-.end{background:var(--deep);color:#fff;padding:112px 0 48px}
-.end h2{font-size:clamp(36px,6vw,72px);max-width:12em}
-.end .lead{color:#C9DAD3}
-footer{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:88px;padding-top:20px;border-top:1px solid #2A5A4B;font-size:15px;color:#C9DAD3;padding-bottom:env(safe-area-inset-bottom)}
-footer>*{padding:10px 0}
-
-@media(max-width:900px){
-section{padding:72px 0}
-.bar nav a:not(:last-child){display:none}
-.hero{grid-template-columns:minmax(0,1fr);gap:40px;padding-top:24px;padding-bottom:56px}
-.btns .b{flex:1 1 100%}
-.nums{grid-template-columns:1fr;gap:26px;margin-top:80px}
-.nums p{max-width:none}
-.did,.cmp{grid-template-columns:minmax(0,1fr);gap:20px}
-.shots{padding:0;margin-top:32px}
-.shots .wide{aspect-ratio:4/3;object-position:25% 0}
-.shots .tall{width:34%;right:12px;bottom:-52px;border-width:4px;border-radius:16px}
-.shops{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:76%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:32px -24px 0;padding:0 24px 8px;scroll-padding:0 24px}
-.shops li{scroll-snap-align:start}
-.cmp>div{padding:24px 20px}
-.end{padding:80px 0 32px}
-}
-@media(min-width:481px){.msgs{padding-right:38px}}
-@media(max-width:480px){
-.live{grid-template-columns:minmax(0,1fr)}
-.crm{margin:-22px 0 0 20%}
-.crm dl{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
+<link rel="stylesheet" href="css/home.css">
 </head>
 <body>
-<div class="top">
-  <div class="w bar"><b>Муса</b><nav><a href="#ns">Кейс NS</a><a href="#bot">Зачем бот</a><a href="#crm">Зачем CRM</a><a href="#work">Сайты</a><a href="#contact">Написать</a></nav></div>
-  <div class="w hero">
-    <div>
-      <h1>Заявки без потерь</h1>
-      <p class="lead">Бот отвечает клиенту в WhatsApp. CRM сохраняет заявку. Вы видите, кому и когда перезвонить.</p>
-      <div class="btns"><a class="b p" href="#ns">Посмотреть, как это работает</a><a class="b" href="https://wa.me/77075269442?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%9C%D1%83%D1%81%D0%B0%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D0%B2%D0%B0%D1%88%D0%B5%D0%B3%D0%BE%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0.">Написать мне</a></div>
-    </div>
-    <div class="live" id="live">
-      <div class="phone">
-        <header><i></i><span>Натяжные потолки<small>отвечает бот</small></span></header>
-        <div class="msgs">
-          <p class="s">Здравствуйте, сколько стоит потолок?</p>
-          <p class="s o">Здравствуйте! Подскажите площадь, и я сориентирую.</p>
-          <p class="s">Комната 20 м²</p>
-          <p class="s o">Когда нужен монтаж? И на какой стадии ремонт?</p>
-          <p class="s">На следующей неделе, стены готовы</p>
-          <p class="s o">Записал. Передаю замерщику.</p>
-        </div>
-      </div>
-      <div class="crm">
-        <h3>Заявка в CRM</h3>
-        <dl>
-          <div><dt>Площадь</dt><dd class="s">20 м²</dd></div>
-          <div><dt>Когда</dt><dd class="s">Через неделю</dd></div>
-          <div><dt>Ремонт</dt><dd class="s">Стены готовы</dd></div>
-        </dl>
-        <span class="tag s">Нужен замер</span>
-      </div>
-      <p class="cap"><span>Пример диалога</span><button type="button" id="again">Показать ещё раз</button></p>
-    </div>
+<div class="bar"><div class="w"><b>Муса</b><nav><a href="#bot">Бот</a><a href="#crm">CRM</a><a href="#ns">Кейс</a><a href="#work">Сайты</a><a href="#contact">Написать</a></nav></div><i id="prog"></i></div>
+
+<header class="hero">
+  <div id="scene" aria-hidden="true"></div>
+  <div class="w">
+    <h1>Заявки без потерь</h1>
+    <p class="lead" style="color:#D5E4DD">Делаю ботов для WhatsApp, CRM и сайты для бизнеса.</p>
+    <div class="btns"><a class="b p" href="#bot">Попробовать бота</a><a class="b" href="#work">Мои сайты</a></div>
   </div>
-</div>
+  <button type="button" id="sort" hidden>Навести порядок</button>
+</header>
 
 <main>
-<section id="ns"><div class="w">
-  <h2>NS натяжные потолки, Тараз</h2>
-  <p class="lead">Реальный клиент. Бот уже переписывается с его покупателями в WhatsApp.</p>
-  <div class="shots">
-    <img class="wide" src="img/work/ns.webp" width="1440" height="900" alt="Сайт NS натяжные потолки на компьютере">
-    <img class="tall" src="img/work/ns-phone.webp" width="600" height="1200" alt="Сайт NS натяжные потолки на телефоне">
+<section id="bot"><div class="w">
+  <h2>Клиент пишет ночью. Бот отвечает сразу</h2>
+  <p class="lead">Побудьте клиентом: выберите бизнес и отвечайте боту. Заявка заполнится сама.</p>
+  <div class="pick" id="biz" role="group" aria-label="Бизнес"></div>
+  <div class="demo">
+    <div class="chat">
+      <header><span>Бот в WhatsApp</span><time>23:12</time></header>
+      <div id="log" role="log" aria-live="polite" tabindex="0" aria-label="Переписка"></div>
+      <div id="ans"></div>
+    </div>
+    <div class="lead-card">
+      <h3>Это видите вы</h3>
+      <dl id="fields"></dl>
+      <p class="state" id="state"></p>
+      <p class="small">Демо работает по готовому сценарию. Настоящий бот понимает свободный текст.</p>
+    </div>
   </div>
-  <div class="nums">
+</div></section>
+
+<section class="crm" id="crm"><div class="w">
+  <h2>CRM помнит каждого клиента</h2>
+  <p class="lead">Сразу видно, кто новый, у кого замер и кто уже подписал договор.</p>
+  <div class="sw" id="sw" role="group" aria-label="Сравнение"><button type="button">Без CRM</button><button type="button">С CRM</button></div>
+  <div id="board"></div>
+  <p class="small" id="hint" aria-live="polite"></p>
+</div></section>
+
+<section class="dark" id="ns"><div class="w">
+  <h2>Реальный кейс: CRM и бот для NS</h2>
+  <p class="lead">NS устанавливает натяжные потолки в Таразе. Вот сколько клиентов компания успевает обработать.</p>
+  <div class="ten" id="ten">
+    <div><b>1 из 10</b><div class="dots10" aria-hidden="true"><i style="--i:0" class=y></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div><p>Раньше</p></div>
+    <div><b>4 из 10</b><div class="dots10" aria-hidden="true"><i style="--i:0" class=y></i><i style="--i:1" class=y></i><i style="--i:2" class=y></i><i style="--i:3" class=y></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div><p>Сейчас</p></div>
+  </div>
+  <div class="facts">
     <div><b>131</b><p>чат, в котором отвечал бот</p></div>
     <div><b>89%</b><p>ответов клиентам быстрее 10 секунд</p></div>
-    <div><b>179</b><p>сообщений бот отправил с 20:00 до 9:00</p></div>
+    <div><b>179</b><p>сообщений бота с 20:00 до 9:00</p></div>
   </div>
-  <p class="src">Данные из CRM компании, 7–23 декабря 2026 года.</p>
-  <div class="did">
-    <div><h3>Бот в WhatsApp</h3><p>Узнаёт площадь, срок и стадию ремонта. Если нужен человек, в чат входит менеджер.</p></div>
-    <div><h3>CRM</h3><p>Все переписки и заявки в одном месте, с телефона.</p><a href="https://sukrievmusa-hash.github.io/06/potolki/demo.html">Открыть демо с примерными данными</a></div>
-    <div><h3>Сайт</h3><p>Каталог потолков с ценами и расчёт своей комнаты.</p><a href="https://sukrievmusa-hash.github.io/ns-taraz/">Открыть сайт NS</a></div>
-  </div>
-</div></section>
-
-<section class="why" id="bot"><div class="w">
-  <h2>Зачем нужен бот</h2>
-  <p class="lead">Клиент часто пишет сразу нескольким компаниям. Представьте: вечер, вы уже дома.</p>
-  <div class="cmp">
-    <div class="bad"><h3>Без бота</h3><ol class="tl">
-      <li><time>21:40</time><span>Клиент спрашивает цену</span></li>
-      <li><time>21:55</time><span>Ответа нет, он пишет другим</span></li>
-      <li><time>09:30</time><span>Вы отвечаете утром</span></li>
-      <li><time>09:45</time><span>«Спасибо, уже договорился»</span></li>
-    </ol></div>
-    <div class="good"><h3>С ботом</h3><ol class="tl">
-      <li><time>21:40</time><span>Клиент спрашивает цену</span></li>
-      <li><time>21:40</time><span>Бот отвечает и задаёт вопросы</span></li>
-      <li><time>21:43</time><span>Заявка записана в CRM</span></li>
-      <li><time>09:30</time><span>Вы звоните и уже знаете, что нужно</span></li>
-    </ol></div>
-  </div>
-</div></section>
-
-<section class="why" id="crm"><div class="w">
-  <h2>Зачем нужна CRM</h2>
-  <p class="lead">CRM — это список всех клиентов, где видно, что с каждым делать дальше.</p>
-  <div class="cmp">
-    <div class="bad"><h3>Без CRM всё в разных местах</h3><ul class="mess">
-      <li>«Перезвоните после обеда»<small>где-то в WhatsApp</small></li>
-      <li>Айгуль, 45 м², адрес?<small>в тетради</small></li>
-      <li>Кто-то просил замер на среду<small>в памяти</small></li>
-      <li>Пропущенный, номер без имени<small>в телефоне</small></li>
-    </ul></div>
-    <div class="good"><h3>С CRM всё в одном списке</h3><ul class="rows">
-      <li><div><b>Айгуль</b><small>45 м², Абая 120</small></div><span class="hot">Позвонить сегодня</span></li>
-      <li><div><b>Данияр</b><small>20 м², стены готовы</small></div><span>Замер в среду</span></li>
-      <li><div><b>Марина</b><small>ждёт расчёт</small></div><span>Отправить цену</span></li>
-      <li><div><b>Ержан</b><small>62 м²</small></div><span>Договор</span></li>
-    </ul></div>
-  </div>
-  <p class="src">Имена и время в примерах вымышленные.</p>
+  <p class="small">Чаты и скорость ответов: данные CRM за 7–23 декабря 2026 года.</p>
+  <div class="btns"><a class="b" href="https://sukrievmusa-hash.github.io/06/potolki/demo.html">Открыть демо этой CRM</a></div>
 </div></section>
 
 <section id="work"><div class="w">
   <h2>Сайты, которые я сделал</h2>
-  <p class="lead">Нажмите и посмотрите сами.</p>
-  <ul class="shops">
-    <li><a href="https://sukrievmusa-hash.github.io/raf/pizza/"><img src="img/work/rollmi.webp" width="600" height="1000" alt="Сайт Rollmi на телефоне"><h3>Rollmi</h3><p>Роллы и пицца в Балхаше. Клиент собирает заказ и отправляет в WhatsApp.</p><span>Открыть сайт</span></a></li>
-    <li><a href="https://sukrievmusa-hash.github.io/atr-parfum/"><img src="img/work/bey.webp" width="600" height="1000" alt="Сайт BEY Perfume на телефоне"><h3>BEY Perfume</h3><p>Магазин духов. Аромат можно выбрать по запаху.</p><span>Открыть сайт</span></a></li>
-    <li><a href="https://sukrievmusa-hash.github.io/jannatti/"><img src="img/work/jannatti.webp" width="600" height="1000" alt="Сайт Jannatti на телефоне"><h3>Jannatti</h3><p>Гели, шампуни и подарочные боксы. У каждого товара описан аромат.</p><span>Открыть сайт</span></a></li>
+  <p class="lead">Откройте любой и попробуйте.</p>
+  <ul class="sites">
+    <li><a href="https://sukrievmusa-hash.github.io/ns-taraz/" style="background:#5B3A28"><h3>NS натяжные потолки</h3><p>Каталог с ценами и 3D-комната, где потолок видно заранее.</p><span>Открыть сайт</span><img src="img/work/ns-phone.webp" width="600" height="1200" loading="lazy" alt="Сайт NS натяжные потолки на телефоне"></a></li>
+    <li><a href="https://sukrievmusa-hash.github.io/raf/pizza/" style="background:#C5321C"><h3>Rollmi</h3><p>Роллы и пицца. Заказ собирается на сайте и уходит в WhatsApp.</p><span>Открыть сайт</span><img src="img/work/rollmi.webp" width="600" height="1000" loading="lazy" alt="Сайт Rollmi на телефоне"></a></li>
+    <li><a href="https://sukrievmusa-hash.github.io/atr-parfum/" style="background:#8A6420"><h3>BEY Perfume</h3><p>Магазин духов, где аромат выбирают по запаху.</p><span>Открыть сайт</span><img src="img/work/bey.webp" width="600" height="1000" loading="lazy" alt="Сайт BEY Perfume на телефоне"></a></li>
+    <li><a href="https://sukrievmusa-hash.github.io/jannatti/" style="background:#6A1029"><h3>Jannatti</h3><p>Гели, шампуни и подарочные боксы с описанием ароматов.</p><span>Открыть сайт</span><img src="img/work/jannatti.webp" width="600" height="1000" loading="lazy" alt="Сайт Jannatti на телефоне"></a></li>
   </ul>
+</div></section>
+
+<section class="crm" id="calc"><div class="w">
+  <h2>Сколько клиентов остаются без ответа у вас?</h2>
+  <div class="calc">
+    <div>
+      <label>Обращений в день<output id="perDayV" for="perDay"></output><input type="range" id="perDay" min="1" max="60" value="10"></label>
+      <label>Без ответа остаются<output id="missedV" for="missed"></output><input type="range" id="missed" min="0" max="10" value="3"></label>
+    </div>
+    <div class="res" aria-live="polite"><b id="lost"></b><p>обращений без ответа за 30 дней</p></div>
+  </div>
 </div></section>
 </main>
 
-<div class="end" id="contact"><div class="w">
-  <h2>Где теряются ваши заявки?</h2>
+<section class="dark end" id="contact"><div class="w">
+  <h2>Давайте разберём ваш бизнес</h2>
   <p class="lead">Напишите, чем занимаетесь. Я скажу, что поможет: бот, CRM или сайт.</p>
   <div class="btns"><a class="b p" href="https://wa.me/77075269442?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%9C%D1%83%D1%81%D0%B0%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D0%B2%D0%B0%D1%88%D0%B5%D0%B3%D0%BE%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0.">Написать в WhatsApp</a><a class="b" href="tel:+77075269442">+7 707 526 94 42</a></div>
   <footer><span>Муса, Тараз</span><a href="https://www.instagram.com/adal_dev/">Instagram</a><a href="app.html">Вход для клиентов Jazylam</a><a href="terms.html">Условия Jazylam</a></footer>
-</div></div>
-<script>
-{
-const live=document.getElementById('live'),m=live.querySelectorAll('.msgs .s'),f=live.querySelectorAll('.crm .s');
-// Порядок: сообщения и поля заявки, которые они заполняют
-const order=[m[0],m[1],m[2],f[0],m[3],m[4],f[1],f[2],m[5],f[3]];
-let timer;
-const run=()=>{clearInterval(timer);live.classList.add('play');order.forEach(e=>e.classList.remove('on'));let i=0;
-  timer=setInterval(()=>{order[i++].classList.add('on');if(i===order.length)clearInterval(timer)},850)};
-document.getElementById('again').onclick=run;
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)run();
-}
-</script>
+</div></section>
+
+<script src="js/home.js"></script>
+<script type="module">import('./js/scene.js').catch(function(){});</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
