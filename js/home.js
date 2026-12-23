@@ -16,6 +16,8 @@ const DEMO = [
 ];
 const log = $('log'), ans = $('ans'), fields = $('fields'), state = $('state');
 let run = 0;
+const WA = 'https://wa.me/77075269442?text=';
+const wa = (t) => WA + encodeURIComponent('Здравствуйте, Муса! ' + t);
 const say = (t, out) => { log.append(el('p', out ? 'o' : '', t)); log.scrollTop = log.scrollHeight; };
 const bot = (t, id, next) => {
   const d = el('p', 'o dots', '•••'); log.append(d); log.scrollTop = log.scrollHeight;
@@ -24,12 +26,13 @@ const bot = (t, id, next) => {
 function start(d) {
   const id = ++run, cells = {};
   log.textContent = ans.textContent = fields.textContent = '';
-  state.className = 'state'; state.textContent = 'Бот собирает данные';
+  state.className = 'state'; state.textContent = 'Бот собирает данные'; $('want').hidden = true;
   d.steps.forEach(([k]) => { const r = el('div'); cells[k] = el('dd', '', '…'); r.append(el('dt', '', k), cells[k]); fields.append(r); });
   say(d.hi);
   const ask = (i, pre) => {
     if (i === d.steps.length) return bot(d.end, id, () => {
       state.classList.add('ok'); state.textContent = d.done;
+      $('want').hidden = false; $('want').href = wa('Хочу бота для WhatsApp. Попробовал демо «' + d.name + '».');
       const b = el('button', '', 'Пройти ещё раз'); b.type = 'button'; b.onclick = () => start(d); ans.append(b);
     });
     const [k, q, opts] = d.steps[i];
@@ -60,7 +63,7 @@ const cards = people.map((p) => {
   board.append(c); return c;
 });
 function place() {
-  const W = board.clientWidth, sm = W < 640, gap = sm ? 8 : 20, cw = (W - gap * 2) / 3, pad = sm ? 6 : 14, top = sm ? 44 : 64, h = sm ? 56 : 76, n = [0, 0, 0], H = top + 5 * (h + 8) + pad;
+  const W = board.clientWidth, sm = W < 640, gap = sm ? 8 : 20, cw = (W - gap * 2) / 3, pad = sm ? 6 : 14, top = sm ? 44 : 64, h = sm ? 56 : 76, n = [0, 0, 0], most = messy ? 4 : Math.max(3, ...[0, 1, 2].map((k) => people.filter((p) => p[2] === k).length)), H = top + most * (h + 8) + pad;
   board.style.height = H + 'px';
   board.classList.toggle('mess', messy);
   cols.forEach((c, i) => { c.style.left = i * (cw + gap) + 'px'; c.style.width = cw + 'px'; });
@@ -85,7 +88,9 @@ set(true);
 const a = $('perDay'), b = $('missed');
 const calc = () => {
   $('perDayV').textContent = a.value; $('missedV').textContent = b.value + ' из 10';
-  $('lost').textContent = Math.round(a.value * 30 * b.value / 10).toLocaleString('ru-RU');
+  const n = Math.round(a.value * 30 * b.value / 10).toLocaleString('ru-RU');
+  $('lost').textContent = n;
+  $('fix').href = wa('У меня около ' + a.value + ' обращений в день, без ответа остаются ' + b.value + ' из 10. Как это исправить?');
 };
 a.oninput = b.oninput = calc; calc();
 

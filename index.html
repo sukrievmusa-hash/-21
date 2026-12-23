@@ -8,6 +8,12 @@
 <meta name="description" content="Бот отвечает клиентам в WhatsApp, CRM хранит каждую заявку, сайт показывает товар и цены. Реальные работы: NS натяжные потолки, Rollmi, BEY Perfume, Jannatti.">
 <meta property="og:title" content="Заявки без потерь">
 <meta property="og:description" content="Боты для WhatsApp, CRM и сайты. Посмотрите, что уже работает.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jazylam.kz/">
+<meta property="og:image" content="https://jazylam.kz/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06281F">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -18,7 +24,7 @@
 <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
-<div class="bar"><div class="w"><b>Муса</b><nav><a href="#bot">Бот</a><a href="#crm">CRM</a><a href="#ns">Кейс</a><a href="#work">Сайты</a><a href="#contact">Написать</a></nav></div><i id="prog"></i></div>
+<div class="bar"><div class="w"><b>Муса</b><nav><a href="#bot">Бот</a><a href="#crm">CRM</a><a href="#ns">Кейс</a><a class="m" href="#work">Сайты</a><a href="#contact">Написать</a></nav></div><i id="prog"></i></div>
 
 <header class="hero">
   <div id="scene" aria-hidden="true"></div>
@@ -45,6 +51,7 @@
       <h3>Это видите вы</h3>
       <dl id="fields"></dl>
       <p class="state" id="state"></p>
+      <a class="b p" id="want" href="#contact" hidden>Хочу такого бота</a>
       <p class="small">Демо работает по готовому сценарию. Настоящий бот понимает свободный текст.</p>
     </div>
   </div>
@@ -62,8 +69,8 @@
   <h2>Реальный кейс: CRM и бот для NS</h2>
   <p class="lead">NS устанавливает натяжные потолки в Таразе. Вот сколько клиентов компания успевает обработать.</p>
   <div class="ten" id="ten">
-    <div><b>1 из 10</b><div class="dots10" aria-hidden="true"><i style="--i:0" class=y></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div><p>Раньше</p></div>
-    <div><b>4 из 10</b><div class="dots10" aria-hidden="true"><i style="--i:0" class=y></i><i style="--i:1" class=y></i><i style="--i:2" class=y></i><i style="--i:3" class=y></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div><p>Сейчас</p></div>
+    <div><p>Раньше</p><b>1 из 10</b><div class="dots10" aria-hidden="true"><i style="--i:0" class=y></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div></div>
+    <div><p>Сейчас</p><b>4 из 10</b><div class="dots10" aria-hidden="true"><i style="--i:0" class=y></i><i style="--i:1" class=y></i><i style="--i:2" class=y></i><i style="--i:3" class=y></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div></div>
   </div>
   <div class="facts">
     <div><b>131</b><p>чат, в котором отвечал бот</p></div>
@@ -71,6 +78,15 @@
     <div><b>179</b><p>сообщений бота с 20:00 до 9:00</p></div>
   </div>
   <p class="small">Чаты и скорость ответов: данные CRM за 7–23 декабря 2026 года.</p>
+  <h3 class="can-h">Что умеет эта система</h3>
+  <ul class="can">
+    <li>Отвечает в WhatsApp и записывает заявку</li>
+    <li>Переводит голосовые сообщения в текст</li>
+    <li>Передаёт чат менеджеру одной кнопкой</li>
+    <li>Сам пишет клиенту в назначенный день</li>
+    <li>Распределяет монтажи по бригадам</li>
+    <li>Отвечает владельцу на вопросы о заявках</li>
+  </ul>
   <div class="btns"><a class="b" href="https://sukrievmusa-hash.github.io/06/potolki/demo.html">Открыть демо этой CRM</a></div>
 </div></section>
 
@@ -92,7 +108,7 @@
       <label>Обращений в день<output id="perDayV" for="perDay"></output><input type="range" id="perDay" min="1" max="60" value="10"></label>
       <label>Без ответа остаются<output id="missedV" for="missed"></output><input type="range" id="missed" min="0" max="10" value="3"></label>
     </div>
-    <div class="res" aria-live="polite"><b id="lost"></b><p>обращений без ответа за 30 дней</p></div>
+    <div class="res" aria-live="polite"><b id="lost"></b><p>обращений без ответа за 30 дней</p><a class="b p" id="fix" href="#contact">Обсудить, как это исправить</a></div>
   </div>
 </div></section>
 </main>
@@ -105,7 +121,7 @@
 </div></section>
 
 <script src="js/home.js"></script>
-<script type="module">import('./js/scene.js').catch(function(){});</script>
+<script type="module">var c=navigator.connection;if(!(c&&(c.saveData||/2g/.test(c.effectiveType))))import('./js/scene.js').catch(function(){});</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
