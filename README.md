@@ -10,7 +10,8 @@ SaaS по подписке для малого бизнеса: салоны, б�
 
 | Страница | Ссылка |
 |---|---|
-| Лендинг для продаж | https://jazylam.kz/ |
+| Главная: услуги | https://jazylam.kz/ |
+| Лендинг онлайн-записи | https://jazylam.kz/zapis.html |
 | Демо-страница записи | https://jazylam.kz/book.html?b=demo |
 | Кабинет бизнеса | https://jazylam.kz/app.html |
 | Админка платформы (ваша) | https://jazylam.kz/admin.html |
