@@ -213,15 +213,18 @@ function pose() {
     mini.instanceMatrix.needsUpdate = true;
   }
   mesh.instanceMatrix.needsUpdate = words.instanceMatrix.needsUpdate = true;
-  group.rotation.set(0.08 + py * 0.12, -0.32 * (1 - named * 0.6) + Math.sin(time * 0.25) * 0.07 + px * 0.22, 0);
+  // При прокрутке фигура поворачивается и летит навстречу
+  const away = still ? 0 : Math.min(1, scrollY / box.clientHeight);
+  group.position.z = away * 5;
+  group.rotation.set(0.08 + py * 0.12 + away * 0.5, away * 0.9 - 0.32 * (1 - named * 0.6) + Math.sin(time * 0.25) * 0.07 + px * 0.22, 0);
 }
 
-let wasNarrow = null;
+let wasNarrow = null, weak = false, slow = 0, count = 0;
 function size() {
   const w = box.clientWidth, h = box.clientHeight;
   if (!w || !h) return;
   narrow = w < 900;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, narrow ? 1.5 : 1.75));
+  renderer.setPixelRatio(weak ? 1 : Math.min(devicePixelRatio, narrow ? 1.5 : 1.75));
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -239,7 +242,9 @@ size();
 let seen = true, last = 0, raf = 0;
 function frame(now) {
   raf = 0;
-  const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+  const gap = now - last, dt = Math.min(0.05, gap / 1000 || 0.016);
+  // Если телефон не успевает, снижаем чёткость, а не плавность
+  if (!weak && gap < 250 && ++count > 5) { slow += (gap - slow) * 0.06; if (count > 50 && slow > 25) { weak = true; size(); } }
   last = now;
   time += dt;
   named += Math.sign(namedGoal - named) * Math.min(Math.abs(namedGoal - named), dt * 0.6);

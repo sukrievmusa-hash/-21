@@ -129,7 +129,7 @@
 </div></section>
 
 <script src="js/home.js"></script>
-<script type="module">var c=navigator.connection;if(!(c&&(c.saveData||/2g/.test(c.effectiveType))))import('./js/scene.js').catch(function(){});</script>
+<script type="module">var c=navigator.connection;if(!(c&&(c.saveData||/2g/.test(c.effectiveType))))import('./js/scene.js').catch(function(){}).then(function(){return import('./js/flow.js')}).catch(function(){});</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script>
 </body>
 </html>
