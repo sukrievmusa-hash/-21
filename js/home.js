@@ -86,10 +86,12 @@ set(true);
 
 /* ---------- Калькулятор ---------- */
 const a = $('perDay'), b = $('missed');
+for (let i = 0; i < 10; i++) $('ten10').append(el('i'));
 const calc = () => {
   $('perDayV').textContent = a.value; $('missedV').textContent = b.value + ' из 10';
   const n = Math.round(a.value * 30 * b.value / 10).toLocaleString('ru-RU');
   $('lost').textContent = n;
+  $('ten10').childNodes.forEach((x, i) => x.classList.toggle('no', i >= 10 - b.value));
   $('fix').href = wa('У меня около ' + a.value + ' обращений в день, без ответа остаются ' + b.value + ' из 10. Как это исправить?');
 };
 a.oninput = b.oninput = calc; calc();
@@ -99,6 +101,9 @@ if (!calm && matchMedia('(hover:hover)').matches) document.querySelectorAll('.si
   s.onpointermove = (e) => { const r = s.getBoundingClientRect(); s.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 34 + 'deg'); s.style.setProperty('--rx', -((e.clientY - r.top) / r.height - .5) * 22 + 'deg'); };
   s.onpointerleave = () => { s.style.removeProperty('--ry'); s.style.removeProperty('--rx'); };
 });
+// Сайты в телефонах листаются, только пока их видно
+const pan = new IntersectionObserver((v) => v.forEach((x) => x.target.classList.toggle('go', x.isIntersecting)), { threshold: .3 });
+document.querySelectorAll('.phone').forEach((x) => pan.observe(x));
 const tenIO = new IntersectionObserver((x) => { if (x[0].isIntersecting) { $('ten').classList.add('on'); tenIO.disconnect(); } }, { threshold: .4 });
 tenIO.observe($('ten'));
 // Числа кейса досчитываются, когда их видно

@@ -14,9 +14,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#06281F">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="192x192" href="img/musa-192.png">
+<link rel="apple-touch-icon" href="img/musa-192.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,13 +24,13 @@
 <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
-<div class="bar"><div class="w"><b>Муса</b><nav><a href="#bot">Бот</a><a href="#crm">CRM</a><a href="#ns">Кейс</a><a class="m" href="#work">Сайты</a><a href="#contact">Написать</a></nav></div><i id="prog"></i></div>
+<div class="bar"><div class="w"><b><img src="img/musa-192.png" width="48" height="48" alt="">Муса</b><nav><a href="#bot">Бот</a><a href="#crm">CRM</a><a href="#ns">Кейс</a><a class="m" href="#work">Сайты</a><a href="#contact">Написать</a></nav></div><i id="prog"></i></div>
 
 <header class="hero">
   <div id="scene" aria-hidden="true"></div>
   <div class="w">
     <h1>Заявки без потерь</h1>
-    <p class="lead" style="color:#D5E4DD">Делаю ботов для WhatsApp, CRM и сайты для бизнеса.</p>
+    <p class="lead" >Делаю ботов для WhatsApp, CRM и сайты для бизнеса.</p>
     <div class="btns"><a class="b p" href="#bot">Попробовать бота</a><a class="b" href="#work">Мои сайты</a></div>
   </div>
   <div id="talk" role="status" hidden><p></p><p></p></div>
@@ -95,10 +95,10 @@
   <h2>Сайты, которые я сделал</h2>
   <p class="lead">Откройте любой и попробуйте.</p>
   <ul class="sites">
-    <li><a href="https://sukrievmusa-hash.github.io/ns-taraz/" style="background:#5B3A28"><h3>NS натяжные потолки</h3><p>Каталог с ценами и 3D-комната, где потолок видно заранее.</p><span>Открыть сайт</span><img src="img/work/ns-phone.webp" width="600" height="1200" loading="lazy" alt="Сайт NS натяжные потолки на телефоне"></a></li>
-    <li><a href="https://sukrievmusa-hash.github.io/raf/pizza/" style="background:#C5321C"><h3>Rollmi</h3><p>Роллы и пицца. Заказ собирается на сайте и уходит в WhatsApp.</p><span>Открыть сайт</span><img src="img/work/rollmi.webp" width="600" height="1000" loading="lazy" alt="Сайт Rollmi на телефоне"></a></li>
-    <li><a href="https://sukrievmusa-hash.github.io/atr-parfum/" style="background:#8A6420"><h3>BEY Perfume</h3><p>Магазин духов, где аромат выбирают по запаху.</p><span>Открыть сайт</span><img src="img/work/bey.webp" width="600" height="1000" loading="lazy" alt="Сайт BEY Perfume на телефоне"></a></li>
-    <li><a href="https://sukrievmusa-hash.github.io/jannatti/" style="background:#6A1029"><h3>Jannatti</h3><p>Гели, шампуни и подарочные боксы с описанием ароматов.</p><span>Открыть сайт</span><img src="img/work/jannatti.webp" width="600" height="1000" loading="lazy" alt="Сайт Jannatti на телефоне"></a></li>
+    <li><a href="https://sukrievmusa-hash.github.io/ns-taraz/" style="background:#5B3A28"><h3>NS натяжные потолки</h3><p>Каталог с ценами и 3D-комната, где потолок видно заранее.</p><span>Открыть сайт</span><div class="phone"><img src="img/work/ns.webp" width="480" height="3692" loading="lazy" alt="Сайт NS натяжные потолки на телефоне" style="--t:32s"></div></a></li>
+    <li><a href="https://sukrievmusa-hash.github.io/raf/pizza/" style="background:#C5321C"><h3>Rollmi</h3><p>Роллы и пицца. Заказ собирается на сайте и уходит в WhatsApp.</p><span>Открыть сайт</span><div class="phone"><img src="img/work/rollmi.webp" width="480" height="2034" loading="lazy" alt="Сайт Rollmi на телефоне" style="--t:18s"></div></a></li>
+    <li><a href="https://sukrievmusa-hash.github.io/atr-parfum/" style="background:#8A6420"><h3>BEY Perfume</h3><p>Магазин духов, где аромат выбирают по запаху.</p><span>Открыть сайт</span><div class="phone"><img src="img/work/bey.webp" width="480" height="1954" loading="lazy" alt="Сайт BEY Perfume на телефоне" style="--t:17s"></div></a></li>
+    <li><a href="https://sukrievmusa-hash.github.io/jannatti/" style="background:#6A1029"><h3>Jannatti</h3><p>Гели, шампуни и подарочные боксы с описанием ароматов.</p><span>Открыть сайт</span><div class="phone"><img src="img/work/jannatti.webp" width="480" height="3692" loading="lazy" alt="Сайт Jannatti на телефоне" style="--t:32s"></div></a></li>
   </ul>
 </div></section>
 
@@ -109,15 +109,17 @@
       <label>Обращений в день<output id="perDayV" for="perDay"></output><input type="range" id="perDay" min="1" max="60" value="10"></label>
       <label>Без ответа остаются<output id="missedV" for="missed"></output><input type="range" id="missed" min="0" max="10" value="3"></label>
     </div>
-    <div class="res" aria-live="polite"><b id="lost"></b><p>обращений без ответа за 30 дней</p><a class="b p" id="fix" href="#contact">Обсудить, как это исправить</a></div>
+    <div class="res" aria-live="polite"><div class="ten10" id="ten10" aria-hidden="true"></div><b id="lost"></b><p>обращений без ответа за 30 дней</p><a class="b p" id="fix" href="#contact">Обсудить, как это исправить</a></div>
   </div>
 </div></section>
 </main>
 
 <section class="dark end" id="contact"><div class="w">
+  <div class="me"><div>
   <h2>Давайте разберём ваш бизнес</h2>
   <p class="lead">Напишите, чем занимаетесь. Я скажу, что поможет: бот, CRM или сайт.</p>
   <div class="btns"><a class="b p" href="https://wa.me/77075269442?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%2C%20%D0%9C%D1%83%D1%81%D0%B0%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D0%B2%D0%B0%D1%88%D0%B5%D0%B3%D0%BE%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0.">Написать в WhatsApp</a><a class="b" href="tel:+77075269442">+7 707 526 94 42</a></div>
+  </div><img src="img/musa.webp" width="720" height="720" loading="lazy" alt="Логотип Мусы: бородатый человек между скобками кода"></div>
   <footer><span>Муса, Тараз</span><a href="https://www.instagram.com/adal_dev/">Instagram</a><a href="app.html">Вход для клиентов Jazylam</a><a href="terms.html">Условия Jazylam</a></footer>
 </div></section>
 

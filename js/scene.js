@@ -9,7 +9,7 @@ box.appendChild(renderer.domElement);
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(38, 1, 0.1, 80);
 camera.position.z = 17;
-scene.add(new T.HemisphereLight(0xffffff, 0x2f7a5f, 2.4));
+scene.add(new T.HemisphereLight(0xffffff, 0x4a4f55, 2.6));
 const sun = new T.DirectionalLight(0xffffff, 2.4);
 sun.position.set(4, 7, 9);
 scene.add(sun);
@@ -94,9 +94,19 @@ const words = new T.InstancedMesh(plane, ink, N);
 mesh.frustumCulled = words.frustumCulled = false;
 const group = new T.Group();
 group.add(mesh, words);
+// Скобки кода < > с аватарки: в порядке обнимают список, в хаосе вращаются
+function bracket(color, dir) {
+  const s = new T.Shape(), w = 3.4, h = 5.1, t = 1.05;
+  [[w, h], [w - t, h], [0, 0], [w - t, -h], [w, -h], [t, 0]].forEach(([x, y], n) => (n ? s.lineTo(x * dir, y) : s.moveTo(x * dir, y)));
+  const g = new T.ExtrudeGeometry(s, { depth: 0.5, bevelEnabled: false });
+  g.translate(-w / 2 * dir, 0, -0.25);
+  return new T.Mesh(g, new T.MeshStandardMaterial({ color, roughness: 0.4, side: T.DoubleSide }));
+}
+const left = bracket('#00C2D4', 1), right = bracket('#EBA043', -1);
+group.add(left, right);
 scene.add(group);
 
-const palette = [['#25D366', '#04261A'], ['#F3FBF6', '#10201A'], ['#F3FBF6', '#10201A'], ['#8FE9B2', '#04261A'], ['#17794F', '#FFFFFF']].map((c) => c.map((x) => new T.Color(x)));
+const palette = [['#00C2D4', '#001A1D'], ['#F7F7F6', '#0B0B0B'], ['#F7F7F6', '#0B0B0B'], ['#EBA043', '#170C00'], ['#2B2D30', '#FFFFFF']].map((c) => c.map((x) => new T.Color(x)));
 const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 const items = [];
 for (let i = 0; i < N; i++) {
@@ -134,6 +144,11 @@ function pose() {
     m.compose(p, q, one);
     mesh.setMatrixAt(i, m); words.setMatrixAt(i, m);
   }
+  const t = ease(order), far = narrow ? 2.9 : 5.3;
+  left.scale.setScalar(narrow ? 0.72 : 1); right.scale.copy(left.scale);
+  left.position.set(-far - (1 - t) * 1.5, (1 - t) * 1.6, -2.6); right.position.set(far + (1 - t) * 1.5, (t - 1) * 1.6, -2.6);
+  left.rotation.set((1 - t) * 0.7, (1 - t) * (0.8 + Math.sin(time * 0.4) * 0.5), (1 - t) * 0.5);
+  right.rotation.set((t - 1) * 0.6, (t - 1) * (0.7 + Math.cos(time * 0.4) * 0.5), (1 - t) * 0.6);
   mesh.instanceMatrix.needsUpdate = words.instanceMatrix.needsUpdate = true;
   group.rotation.set(0.08 + py * 0.12, -0.32 + Math.sin(time * 0.25) * 0.07 + px * 0.22, 0);
 }
@@ -148,8 +163,8 @@ function size() {
   camera.updateProjectionMatrix();
   // На компьютере фигура справа от текста, на телефоне под ним
   grid(narrow ? 2 : 3, narrow ? 5 : 7, 3);
-  group.position.set(narrow ? 0 : 5.1, narrow ? -3.3 : 0, 0);
-  group.scale.setScalar(narrow ? 0.8 : 0.86);
+  group.position.set(narrow ? 0 : 4.9, narrow ? -3.3 : 0, 0);
+  group.scale.setScalar(narrow ? 0.72 : 0.75);
   pose();
   renderer.render(scene, camera);
 }
