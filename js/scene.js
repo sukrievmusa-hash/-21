@@ -27,25 +27,94 @@ function bubble(w, h, r) {
   return g;
 }
 
-const COLS = 4, ROWS = 9, LAYERS = 3, N = COLS * ROWS * LAYERS;
-const mesh = new T.InstancedMesh(bubble(1.7, 0.62, 0.2), new T.MeshStandardMaterial({ roughness: 0.42, metalness: 0.05 }), N);
+// Вопросы клиентов и примерные ответы бота (видны при нажатии на сообщение)
+const TALK = [
+  ['Сколько стоит?', 'Подскажите размеры, и я сориентирую по цене.'], ['Есть доставка?', 'Да, доставим. На какой адрес?'],
+  ['Вы ещё работаете?', 'Да, принимаем заявки. Чем помочь?'], ['Можно на завтра?', 'Можно. Какое время удобно?'],
+  ['Где вы находитесь?', 'Сейчас отправлю адрес и карту.'], ['Kaspi принимаете?', 'Да, можно оплатить через Kaspi.'],
+  ['Есть рассрочка?', 'Расскажу условия. Что вас интересует?'], ['Можно фото работ?', 'Конечно, сейчас пришлю примеры.'],
+  ['Когда перезвоните?', 'Передал менеджеру. Во сколько удобно?'], ['Бағасы қанша?', 'Өлшемін жазыңызшы, бағасын айтамын.'],
+  ['Сколько ждать?', 'Уточню срок. Что вы заказываете?'], ['А замер платный?', 'Расскажу про замер. Какой у вас адрес?'],
+  ['Есть места на субботу?', 'Проверяю. Вам утром или вечером?'], ['Это в наличии?', 'Проверю. Какая модель нужна?'],
+  ['Можно дешевле?', 'Подберу вариант под ваш бюджет.'], ['Какая гарантия?', 'Расскажу условия. Какая услуга нужна?'],
+  ['Как записаться?', 'Прямо здесь. На какой день?'], ['Жеткізу бар ма?', 'Иә, бар. Мекенжайыңызды жазыңызшы.'],
+  ['Можно перенести запись?', 'Да. На какой день перенести?'], ['Какой размер выбрать?', 'Помогу. Подскажите ваши параметры.'],
+  ['Сделаете до праздников?', 'Проверю график. Какой у вас объём?'], ['Во сколько открываетесь?', 'Подскажу часы работы. На какой день?'],
+  ['А чек дадите?', 'Да, чек будет.'], ['Кто-нибудь ответит?', 'Да, я на связи. Чем помочь?'],
+  ['Можно без предоплаты?', 'Уточню у менеджера и отвечу вам здесь.'], ['Есть другие цвета?', 'Есть. Какой цвет ищете?'],
+  ['Бүгін ашықсыз ба?', 'Иә, ашықпыз. Немен көмектесейін?'], ['Сколько за 20 м²?', 'Посчитаю. Какой вариант нужен?'],
+  ['Вы в Таразе?', 'Да, в Таразе. Какой у вас район?'], ['Можно самовывоз?', 'Да, можно забрать самим.'],
+  ['Есть скидка на два?', 'Уточню. Что берёте?'], ['Где мой заказ?', 'Проверяю. Напишите номер заказа.'],
+  ['Подскажите по составу', 'Конечно. О каком товаре речь?'], ['Можно подарочный набор?', 'Можно. На какую сумму собрать?'],
+  ['Выезжаете за город?', 'Напишите, куда нужно, и я уточню.'], ['Ау, вы тут?', 'Я здесь. Слушаю вас.']
+];
+const AC = 4, AR = 9, CW = 512, CH = 168; // сетка текстов на одной картинке
+const atlas = document.createElement('canvas');
+atlas.width = AC * CW; atlas.height = AR * CH;
+const map = new T.CanvasTexture(atlas);
+map.colorSpace = T.SRGBColorSpace;
+map.anisotropy = 4;
+function write() {
+  const g = atlas.getContext('2d');
+  g.clearRect(0, 0, atlas.width, atlas.height);
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  TALK.forEach(([q], n) => {
+    g.font = '600 58px "Golos Text", system-ui, sans-serif';
+    const x = (n % AC + 0.5) * CW, y = (Math.floor(n / AC) + 0.5) * CH, lines = [''];
+    q.split(' ').forEach((w) => {
+      const t = (lines[lines.length - 1] + ' ' + w).trim();
+      if (g.measureText(t).width > CW - 40 && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t;
+    });
+    const step = lines.length > 2 ? 50 : 66;
+    if (lines.length > 2) g.font = '600 46px "Golos Text", system-ui, sans-serif';
+    lines.forEach((l, k) => g.fillText(l, x, y + (k - (lines.length - 1) / 2) * step, CW - 24));
+  });
+  map.needsUpdate = true;
+}
+write();
+
+const N = 63;
+const mesh = new T.InstancedMesh(bubble(2.75, 0.95, 0.28), new T.MeshStandardMaterial({ roughness: 0.42, metalness: 0.05 }), N);
+// Текст: по плоскости спереди и сзади каждого облачка
+const plane = new T.BufferGeometry();
+{
+  const w = 1.26, h = 0.413, z = 0.105, x = 0.08;
+  plane.setAttribute('position', new T.Float32BufferAttribute([x - w, -h, z, x + w, -h, z, x + w, h, z, x - w, h, z, x + w, -h, -z, x - w, -h, -z, x - w, h, -z, x + w, h, -z], 3));
+  plane.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2));
+  plane.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+  const off = new Float32Array(N * 2);
+  for (let n = 0; n < N; n++) { const k = n % TALK.length; off[n * 2] = (k % AC) / AC; off[n * 2 + 1] = 1 - (Math.floor(k / AC) + 1) / AR; }
+  plane.setAttribute('off', new T.InstancedBufferAttribute(off, 2));
+}
+const ink = new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false });
+ink.onBeforeCompile = (sh) => {
+  sh.vertexShader = 'attribute vec2 off;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv = uv * vec2(' + (1 / AC).toFixed(6) + ',' + (1 / AR).toFixed(6) + ') + off;');
+};
+const words = new T.InstancedMesh(plane, ink, N);
+mesh.frustumCulled = words.frustumCulled = false;
 const group = new T.Group();
-group.add(mesh);
+group.add(mesh, words);
 scene.add(group);
 
-const palette = ['#25D366', '#F3FBF6', '#F3FBF6', '#8FE9B2', '#17794F'].map((c) => new T.Color(c));
+const palette = [['#25D366', '#04261A'], ['#F3FBF6', '#10201A'], ['#F3FBF6', '#10201A'], ['#8FE9B2', '#04261A'], ['#17794F', '#FFFFFF']].map((c) => c.map((x) => new T.Color(x)));
 const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 const items = [];
 for (let i = 0; i < N; i++) {
-  const c = i % COLS, r = Math.floor(i / COLS) % ROWS, l = Math.floor(i / (COLS * ROWS));
-  const a = rnd() * Math.PI * 2, u = rnd() * 2 - 1, d = 3 + rnd() * 5, k = Math.sqrt(1 - u * u);
+  const a = rnd() * Math.PI * 2, u = rnd() * 2 - 1, d = 3 + rnd() * 4.6, k = Math.sqrt(1 - u * u);
   items.push({
-    from: new T.Vector3(Math.cos(a) * k * d, u * d, Math.sin(a) * k * d * 0.8),
-    to: new T.Vector3((c - (COLS - 1) / 2) * 2.15, ((ROWS - 1) / 2 - r) * 0.92, (1 - l) * 2),
-    rot: new T.Euler(rnd() * 6, rnd() * 6, rnd() * 6),
-    delay: rnd() * 0.45, spin: 0.2 + rnd() * 0.5
+    from: new T.Vector3(Math.cos(a) * k * d, u * d, Math.sin(a) * k * d * 0.8), to: new T.Vector3(),
+    rot: new T.Euler((rnd() - 0.5) * 1.1, (rnd() - 0.5) * 1.3, (rnd() - 0.5) * 1.1), // наклон небольшой, чтобы текст читался
+    delay: rnd() * 0.45, spin: 0.2 + rnd() * 0.5, pop: 0
   });
-  mesh.setColorAt(i, palette[Math.floor(rnd() * palette.length)]);
+  const c = palette[Math.floor(rnd() * palette.length)];
+  mesh.setColorAt(i, c[0]); words.setColorAt(i, c[1]);
+}
+function grid(cols, rows, layers) {
+  mesh.count = words.count = cols * rows * layers;
+  for (let i = 0; i < mesh.count; i++) {
+    const c = i % cols, r = Math.floor(i / cols) % rows, l = Math.floor(i / (cols * rows));
+    items[i].to.set((c - (cols - 1) / 2) * 3.1, ((rows - 1) / 2 - r) * 1.24, (1 - l) * 2.2);
+  }
 }
 
 const m = new T.Matrix4(), p = new T.Vector3(), q = new T.Quaternion(), q0 = new T.Quaternion(), one = new T.Vector3(1, 1, 1), e = new T.Euler();
@@ -53,17 +122,20 @@ const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 let order = still ? 1 : 0, goal = order, time = 0, px = 0, py = 0, narrow = false;
 
 function pose() {
-  for (let i = 0; i < N; i++) {
+  for (let i = 0; i < mesh.count; i++) {
     const it = items[i], t = ease(Math.min(1, Math.max(0, (order * 1.45 - it.delay))));
     p.copy(it.from);
+    if (narrow) p.set(p.x * 0.62, p.y * 0.42, p.z * 0.8); // на телефоне держим сообщения под кнопками
     p.y += Math.sin(time * it.spin + i) * 0.35;
     p.lerp(it.to, t);
-    e.set(it.rot.x + time * it.spin * 0.4, it.rot.y + time * it.spin * 0.3, it.rot.z);
+    e.set(it.rot.x + Math.sin(time * it.spin + i) * 0.25, it.rot.y + Math.cos(time * it.spin + i) * 0.3, it.rot.z);
     q.setFromEuler(e).slerp(q0.identity(), t);
-    mesh.setMatrixAt(i, m.compose(p, q, one));
+    one.setScalar(1 + it.pop * 0.22);
+    m.compose(p, q, one);
+    mesh.setMatrixAt(i, m); words.setMatrixAt(i, m);
   }
-  mesh.instanceMatrix.needsUpdate = true;
-  group.rotation.set(0.12 + py * 0.12, -0.5 + Math.sin(time * 0.25) * 0.07 + px * 0.22, 0);
+  mesh.instanceMatrix.needsUpdate = words.instanceMatrix.needsUpdate = true;
+  group.rotation.set(0.08 + py * 0.12, -0.32 + Math.sin(time * 0.25) * 0.07 + px * 0.22, 0);
 }
 
 function size() {
@@ -75,8 +147,9 @@ function size() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   // На компьютере фигура справа от текста, на телефоне под ним
-  group.position.set(narrow ? 0 : 5, narrow ? -3.7 : 0, 0);
-  group.scale.setScalar(narrow ? 0.6 : 0.9);
+  grid(narrow ? 2 : 3, narrow ? 5 : 7, 3);
+  group.position.set(narrow ? 0 : 5.1, narrow ? -3.3 : 0, 0);
+  group.scale.setScalar(narrow ? 0.8 : 0.86);
   pose();
   renderer.render(scene, camera);
 }
@@ -90,6 +163,7 @@ function frame(now) {
   last = now;
   time += dt;
   order += Math.sign(goal - order) * Math.min(Math.abs(goal - order), dt * 0.55);
+  for (const it of items) it.pop = Math.max(0, it.pop - dt * 1.6);
   pose();
   renderer.render(scene, camera);
   play();
@@ -111,3 +185,49 @@ btn.onclick = () => { clearTimeout(auto); setGoal(goal ? 0 : 1); };
 setGoal(goal);
 const auto = still ? 0 : setTimeout(() => setGoal(1), 2600);
 play();
+
+// Шрифт сайта подгружается позже: переписываем тексты, когда он готов
+document.fonts.load('600 58px "Golos Text"', 'Привет Қанша ұ м²').then(() => { write(); renderer.render(scene, camera); play(); }).catch(() => {});
+
+// Нажатие на сообщение: показываем вопрос и ответ бота
+const ray = new T.Raycaster(), v = new T.Vector2(), pop = document.getElementById('talk');
+function hit(ev) {
+  const r = box.getBoundingClientRect();
+  v.set((ev.clientX - r.left) / r.width * 2 - 1, 1 - (ev.clientY - r.top) / r.height * 2);
+  ray.setFromCamera(v, camera);
+  mesh.boundingSphere = null; // облачка двигаются, границы считаем заново
+  const h = ray.intersectObject(mesh)[0];
+  return h ? h.instanceId : -1;
+}
+let hide = 0;
+box.addEventListener('click', (ev) => {
+  const n = hit(ev), r = box.getBoundingClientRect();
+  clearTimeout(hint);
+  if (n < 0) { pop.hidden = true; return; }
+  open(n, ev.clientX - r.left, ev.clientY - r.top);
+});
+function open(n, x, y) {
+  clearTimeout(hide);
+  items[n].pop = 1;
+  const [q, a] = TALK[n % TALK.length], r = box.getBoundingClientRect();
+  pop.firstElementChild.textContent = q; pop.lastElementChild.textContent = a;
+  pop.hidden = true; void pop.offsetWidth; pop.hidden = false;
+  pop.style.left = Math.max(12, Math.min(r.width - pop.offsetWidth - 12, x - pop.offsetWidth / 2)) + 'px';
+  pop.style.top = Math.max(12, Math.min(r.height - pop.offsetHeight - 84, y - pop.offsetHeight / 2)) + 'px';
+  hide = setTimeout(() => { pop.hidden = true; }, 6000);
+  play();
+}
+// Один раз показываем сами, что на вопросы можно нажимать
+const hint = still ? 0 : setTimeout(() => {
+  if (!goal || !seen) return;
+  const n = narrow ? 3 : 7;
+  mesh.getMatrixAt(n, m);
+  p.setFromMatrixPosition(m).applyMatrix4(group.matrixWorld).project(camera);
+  open(n, (p.x + 1) / 2 * box.clientWidth, (1 - p.y) / 2 * box.clientHeight);
+}, 6500);
+let tick = 0;
+box.addEventListener('pointermove', (ev) => {
+  if (ev.pointerType !== 'mouse' || ev.timeStamp - tick < 80) return;
+  tick = ev.timeStamp;
+  box.style.cursor = hit(ev) < 0 ? '' : 'pointer';
+});

@@ -18,9 +18,9 @@ const log = $('log'), ans = $('ans'), fields = $('fields'), state = $('state');
 let run = 0;
 const WA = 'https://wa.me/77075269442?text=';
 const wa = (t) => WA + encodeURIComponent('Здравствуйте, Муса! ' + t);
-const say = (t, out) => { log.append(el('p', out ? 'o' : '', t)); log.scrollTop = log.scrollHeight; };
+const say = (t, out) => { const p = el('p', out ? 'o' : '', t), s = el('small', '', '23:12'); if (out) s.append(el('i', '', '✓✓')); p.append(s); log.append(p); log.scrollTop = log.scrollHeight; };
 const bot = (t, id, next) => {
-  const d = el('p', 'o dots', '•••'); log.append(d); log.scrollTop = log.scrollHeight;
+  const d = el('p', 'o dots'); d.append(el('i'), el('i'), el('i')); log.append(d); log.scrollTop = log.scrollHeight;
   setTimeout(() => { if (id !== run) return; d.remove(); say(t, true); next(); }, calm ? 0 : 800);
 };
 function start(d) {
@@ -101,5 +101,20 @@ if (!calm && matchMedia('(hover:hover)').matches) document.querySelectorAll('.si
 });
 const tenIO = new IntersectionObserver((x) => { if (x[0].isIntersecting) { $('ten').classList.add('on'); tenIO.disconnect(); } }, { threshold: .4 });
 tenIO.observe($('ten'));
+// Числа кейса досчитываются, когда их видно
+if (!calm) document.querySelectorAll('.facts b').forEach((x) => {
+  const end = parseInt(x.textContent, 10), tail = x.textContent.replace(/\d+/, '');
+  const io = new IntersectionObserver((v) => {
+    if (!v[0].isIntersecting) return;
+    io.disconnect();
+    const t0 = performance.now();
+    const go = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 1100)); x.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))) + tail; if (k < 1) requestAnimationFrame(go); };
+    requestAnimationFrame(go);
+  }, { threshold: 1 });
+  io.observe(x);
+});
+// Текущий раздел подсвечен в меню
+const nav = new IntersectionObserver((v) => v.forEach((x) => { if (x.isIntersecting) document.querySelectorAll('.bar nav a').forEach((l) => l.classList.toggle('cur', l.hash === '#' + x.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+document.querySelectorAll('.hero, section').forEach((x) => nav.observe(x));
 addEventListener('scroll', () => { const h = document.documentElement.scrollHeight - innerHeight; $('prog').style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`; }, { passive: true });
 }
