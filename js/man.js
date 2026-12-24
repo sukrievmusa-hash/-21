@@ -122,17 +122,15 @@ function talk(t, ms = 2200, hide = false) {
 bye.onclick = () => { box.remove(); io.disconnect(); clearTimeout(quiet); box.hidden = true; };
 
 /* ---------- Подсказки: каждая один раз, когда кнопка уже на экране ---------- */
-const HINTS = [
-  ['#nameForm .b', 'Впишите название и нажмите сюда'], ['#ans', 'Отвечайте боту этими кнопками'], ['#sw', 'Нажмите «С CRM»'],
-  ['#ten', 'Было 1 из 10, стало 4 из 10'], ['#crmDemo', 'Откройте CRM и понажимайте'], ['.sites a', 'Нажмите на сайт, он откроется'], ['#perDay', 'Подвигайте ползунок'], ['#write', 'Написать Мусе можно здесь']
-];
+const HINTS = [['#nameForm .b', 'Впишите название и нажмите сюда'], ['#crmDemo', 'Откройте CRM и понажимайте'], ['#write', 'Написать Мусе можно здесь']];
 function guide(el, t) {
   const r = el.getBoundingClientRect(), c = r.left + r.width / 2, m = 44;
   target = el;
   goal = Math.max(m, Math.min(W() - m, c + (c > W() / 2 ? -1 : 1) * Math.min(150, W() * 0.24)));
-  const show = () => { mode = 'point'; until = clock + 4.5; talk(t, 4500); go(); };
+  const show = () => { if (!near(el)) return aside(); mode = 'point'; until = clock + 4.5; talk(t, 4500); go(); };
   if (calm || Math.abs(goal - x) < 40) { if (calm) x = goal; show(); } else { say.hidden = true; mode = 'walk'; then = show; go(); }
 }
+const near = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top > 40 && r.bottom < innerHeight; };
 let ready = false, wait = 0;
 const seen = new Set();
 function check() {
@@ -145,7 +143,11 @@ function check() {
   }
 }
 // Ждём, пока прокрутка остановится: на ходу человечек не мешает
-const later = () => { clearTimeout(wait); wait = setTimeout(check, 450); };
+const later = () => {
+  // Кнопку пролистали: подсказка больше не нужна
+  if (mode === 'point' && !near(target)) { say.hidden = true; aside(); go(); }
+  clearTimeout(wait); wait = setTimeout(check, 450);
+};
 const io = { disconnect: () => { removeEventListener('scroll', later); clearTimeout(wait); ready = false; } };
 addEventListener('scroll', later, { passive: true });
 addEventListener('resize', () => { if (x > W() - 26) { x = W() - 44; place(); } });
@@ -183,7 +185,6 @@ svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', d
 // Радуется, когда посетитель сделал то, что подсказали
 const cheer = (t) => { if (!ready || mode === 'held' || mode === 'air') return; then = null; mode = 'air'; aim = UP; vy = 480; vx = 0; talk(t, 2600); go(); };
 addEventListener('biz', () => cheer('Готово. Листайте вниз'));
-document.querySelectorAll('#sw button')[1].addEventListener('click', () => cheer('Вот теперь порядок'));
 
 // Появляется не сразу: сначала человек читает первый экран
 setTimeout(() => { ready = true; box.hidden = false; draw(); place(); if (calm) { x = 44; place(); } check(); if (mode === 'idle' && x < 0) { goal = 44; mode = 'walk'; go(); } }, 2500);

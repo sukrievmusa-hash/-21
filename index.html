@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
-<div class="bar"><div class="w"><b><img src="img/musa-192.png" width="48" height="48" alt="">Муса</b><nav><a href="#bot">Бот</a><a href="#crm">CRM</a><a href="#ns">Кейс</a><a class="m" href="#work">Сайты</a><a href="#contact">Написать</a></nav></div><i id="prog"></i></div>
+<div class="bar"><div class="w"><b><img src="img/musa-192.png" width="48" height="48" alt="">Муса</b><nav><a href="#bot">Бот</a><a href="#ns">Кейс</a><a class="m" href="#work">Сайты</a><a href="#contact">Написать</a></nav></div><i id="prog"></i></div>
 
 <header class="hero">
   <div id="scene" aria-hidden="true"></div>
@@ -38,7 +38,6 @@
     </form>
   </div>
   <div id="talk" role="status" hidden><p></p><p></p></div>
-  <button type="button" id="sort" hidden>Навести порядок</button>
 </header>
 
 <main>
@@ -62,14 +61,6 @@
   </div>
 </div></section>
 
-<section class="crm" id="crm"><div class="w">
-  <h2>CRM помнит каждого клиента</h2>
-  <p class="lead">Сразу видно, кто новый, у кого замер и кто уже подписал договор.</p>
-  <div class="sw" id="sw" role="group" aria-label="Сравнение"><button type="button">Без CRM</button><button type="button">С CRM</button></div>
-  <div id="board"></div>
-  <p class="small" id="hint" aria-live="polite"></p>
-</div></section>
-
 <section class="dark" id="ns"><div class="w">
   <h2>Реальный кейс: CRM и бот для NS</h2>
   <p class="lead">NS устанавливает натяжные потолки в Таразе. Вот сколько клиентов компания успевает обработать.</p>
@@ -85,7 +76,7 @@
   <p class="small">Чаты и скорость ответов: данные CRM за 7–23 декабря 2026 года.</p>
   <div class="sys">
     <div>
-      <h3>Что умеет эта система</h3>
+      <h3>Что умеет эта CRM</h3>
       <ul class="can">
         <li>Отвечает в WhatsApp и записывает заявку</li>
         <li>Переводит голосовые сообщения в текст</li>
@@ -113,16 +104,6 @@
   </ul>
 </div></section>
 
-<section class="crm" id="calc"><div class="w">
-  <h2>Сколько клиентов остаются без ответа у вас?</h2>
-  <div class="calc">
-    <div>
-      <label>Обращений в день<output id="perDayV" for="perDay"></output><input type="range" id="perDay" min="1" max="60" value="10"></label>
-      <label>Без ответа остаются<output id="missedV" for="missed"></output><input type="range" id="missed" min="0" max="10" value="3"></label>
-    </div>
-    <div class="res" aria-live="polite"><div class="ten10" id="ten10" aria-hidden="true"></div><b id="lost"></b><p>обращений без ответа за 30 дней</p><a class="b p" id="fix" href="#contact">Обсудить, как это исправить</a></div>
-  </div>
-</div></section>
 </main>
 
 <section class="dark end" id="contact"><div class="w">

@@ -72,42 +72,8 @@ function setBiz(v) {
   // Пример разговора подбираем по названию, если оно говорит о деле
   const n = /барбер|салон|бьюти|beauty|barber|студи|клиник|стомат/i.test(biz) ? 2 : /кафе|кофе|пицц|суши|ролл|доставк|донер|ресторан|food|pizza/i.test(biz) ? 1 : -1;
   if (n < 0) start(current); else $('biz').querySelectorAll('button')[n].click();
-  calc();
 }
 $('nameForm').onsubmit = (e) => { e.preventDefault(); $('bizName').blur(); setBiz($('bizName').value); };
-
-/* ---------- Доска CRM ---------- */
-const board = $('board'), COL = ['Новые', 'Замер', 'Договор'];
-const people = [['Айгуль', '45 м²', 0, 'в WhatsApp'], ['Данияр', '20 м²', 0, 'в тетради'], ['Марина', '62 м²', 1, 'в памяти'], ['Ержан', '33 м²', 0, 'в звонках'], ['Ольга', '18 м²', 1, 'на листке']];
-const spot = [[.02, .06, -7], [.62, .02, 5], [.36, .4, -3], [.94, .42, 7], [.12, .74, 5]];
-let messy = true;
-const cols = COL.map((n) => { const c = el('div', 'col', n); c.append(el('span')); board.append(c); return c; });
-const cards = people.map((p) => {
-  const c = el('button', 'card'); c.type = 'button'; c.append(el('b', '', p[0]), el('small'));
-  c.onclick = () => { if (messy) return set(false); p[2] = (p[2] + 1) % 3; place(); };
-  board.append(c); return c;
-});
-function place() {
-  const W = board.clientWidth, sm = W < 640, gap = sm ? 8 : 20, cw = (W - gap * 2) / 3, pad = sm ? 6 : 14, top = sm ? 44 : 64, h = sm ? 56 : 76, n = [0, 0, 0], most = messy ? 4 : Math.max(3, ...[0, 1, 2].map((k) => people.filter((p) => p[2] === k).length)), H = top + most * (h + 8) + pad;
-  board.style.height = H + 'px';
-  board.classList.toggle('mess', messy);
-  cols.forEach((c, i) => { c.style.left = i * (cw + gap) + 'px'; c.style.width = cw + 'px'; });
-  cards.forEach((c, i) => {
-    const p = people[i], w = cw - pad * 2;
-    c.style.width = w + 'px'; c.style.height = h + 'px';
-    c.lastChild.textContent = messy ? p[3] : p[1];
-    c.classList.toggle('done', !messy && p[2] === 2);
-    c.setAttribute('aria-label', messy ? p[0] + ', ' + p[3] : p[0] + ', ' + p[1] + ', этап: ' + COL[p[2]] + '. Перевести дальше');
-    const s = spot[i], k = n[p[2]]++;
-    c.style.transform = messy ? `translate(${s[0] * (W - w)}px,${s[1] * (H - h) + 10}px) rotate(${s[2]}deg)` : `translate(${p[2] * (cw + gap) + pad}px,${top + k * (h + 8)}px)`;
-  });
-  cols.forEach((c, i) => { c.lastChild.textContent = n[i]; });
-}
-const sw = $('sw').querySelectorAll('button');
-function set(v) { messy = v; press(sw, sw[v ? 0 : 1]); $('hint').textContent = v ? 'Клиенты записаны где попало. Включите CRM.' : 'Нажмите на клиента, и он перейдёт на следующий этап.'; place(); }
-sw[0].onclick = () => set(true); sw[1].onclick = () => set(false);
-new ResizeObserver(place).observe(board);
-set(true);
 
 /* ---------- Демо CRM поверх страницы ---------- */
 const demo = $('demo');
@@ -120,18 +86,6 @@ $('crmDemo').onclick = (e) => {
 demo.querySelector('button').onclick = () => demo.close();
 demo.onclick = (e) => { if (e.target === demo) demo.close(); };
 demo.onclose = () => { const f = demo.querySelector('iframe'); if (f) f.remove(); };
-
-/* ---------- Калькулятор ---------- */
-const a = $('perDay'), b = $('missed');
-for (let i = 0; i < 10; i++) $('ten10').append(el('i'));
-const calc = () => {
-  $('perDayV').textContent = a.value; $('missedV').textContent = b.value + ' из 10';
-  const n = Math.round(a.value * 30 * b.value / 10).toLocaleString('ru-RU');
-  $('lost').textContent = n;
-  $('ten10').childNodes.forEach((x, i) => x.classList.toggle('no', i >= 10 - b.value));
-  $('fix').href = wa('У меня около ' + a.value + ' обращений в день, без ответа остаются ' + b.value + ' из 10. Как это исправить?');
-};
-a.oninput = b.oninput = calc; calc();
 
 // Личная ссылка: jazylam.kz/?n=Арман сразу открывает сайт с названием клиента
 const fromLink = new URLSearchParams(location.search).get('n');

@@ -256,20 +256,11 @@ new IntersectionObserver((x) => { seen = x[0].isIntersecting; play(); }).observe
 document.addEventListener('visibilitychange', play);
 addEventListener('pointermove', (ev) => { px = ev.clientX / innerWidth - 0.5; py = ev.clientY / innerHeight - 0.5; }, { passive: true });
 
-const btn = document.getElementById('sort');
 function setGoal(v) {
   goal = v;
-  btn.textContent = namedGoal ? 'Вернуть вопросы' : v ? 'Вернуть хаос' : 'Навести порядок';
   if (still) { order = v; pose(); renderer.render(scene, camera); }
   play();
 }
-btn.hidden = false;
-btn.onclick = () => {
-  clearTimeout(auto);
-  if (namedGoal) { namedGoal = 0; if (still) named = 0; return setGoal(1); }
-  setGoal(goal ? 0 : 1);
-};
-setGoal(goal);
 const auto = still ? 0 : setTimeout(() => setGoal(1), 2600);
 play();
 
