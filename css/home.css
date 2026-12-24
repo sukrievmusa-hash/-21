@@ -115,9 +115,17 @@ section{padding:clamp(96px,14vw,184px) 0}
 .facts p{color:#B9BCBD;margin-top:6px;max-width:15em}
 .dark .small{color:#A3A6A7}
 
-.can-h{margin-top:88px}
-.can{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin-top:20px}
-.can li{padding:20px 0;border-top:1px solid #2C2C2C}
+.sys{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,8vw,120px);align-items:center;margin-top:120px}
+.can{margin-top:20px}
+.can li{padding:16px 0;border-top:1px solid #2C2C2C}
+.shots{position:relative;padding:0 0 48px 30%}
+.shots img{border-radius:28px;border:6px solid #2B2D30}
+.shots img:first-child{position:absolute;left:0;top:48px;width:62%}
+.shots img:last-child{position:relative;margin-left:auto;width:88.5%;box-shadow:0 0 0 8px #000}
+#demo{width:min(430px,100vw);height:min(860px,100dvh);max-width:none;max-height:none;margin:auto;border:0;padding:0;background:#0b141a;border-radius:20px;overflow:hidden}
+#demo::backdrop{background:rgba(0,0,0,.8)}
+#demo iframe{display:block;border:0;width:100%;height:100%}
+#demo button{position:absolute;right:4px;top:0;width:48px;height:44px;border:0;background:none;color:#120A00;font-size:22px;font-weight:700}
 /* Сайты */
 .sites{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:64px}
 .sites a{display:block;position:relative;height:620px;border-radius:14px;overflow:clip;padding:36px;color:#fff;text-decoration:none;perspective:1100px}
@@ -164,7 +172,7 @@ main section,.end{position:relative}
 main section:before,.end:before{content:"";position:absolute;top:0;left:50%;width:88px;height:30px;margin-left:-44px;background:var(--from);clip-path:polygon(0 0,100% 0,50% 100%)}
 #bot:before,#work:before{--from:#000}#crm:before,#calc:before{--from:#fff}#ns:before,.end:before{--from:var(--soft)}
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
-section h2,section .lead,.pick,.sw,.facts,.can,.sites li,.calc,.me>img{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+section h2,section .lead,.pick,.sw,.facts,.sys,.sites li,.calc,.me>img{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
 @keyframes rise{from{opacity:0;transform:translateY(56px)}}
 }}
 
@@ -179,7 +187,8 @@ section h2,section .lead,.pick,.sw,.facts,.can,.sites li,.calc,.me>img{animation
 .hero .btns .b{flex:1 1 auto}
 #sort{right:24px;left:24px}
 .demo,.ten,.calc{grid-template-columns:minmax(0,1fr)}
-.can{grid-template-columns:1fr}
+.sys{grid-template-columns:minmax(0,1fr);margin-top:88px;gap:56px}.shots{padding-left:26%}
+#demo{border-radius:0}
 /* Заявка над чатом: видно, как она заполняется */
 .demo{gap:16px;margin-top:24px}.chat{height:470px}
 .lead-card{order:-1}.lead-card h3{font-size:20px;margin-bottom:10px}

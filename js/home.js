@@ -109,6 +109,18 @@ sw[0].onclick = () => set(true); sw[1].onclick = () => set(false);
 new ResizeObserver(place).observe(board);
 set(true);
 
+/* ---------- Демо CRM поверх страницы ---------- */
+const demo = $('demo');
+$('crmDemo').onclick = (e) => {
+  if (e.ctrlKey || e.metaKey || !demo.showModal) return;
+  e.preventDefault();
+  const f = el('iframe'); f.src = e.currentTarget.href; f.title = 'Демо CRM';
+  demo.append(f); demo.showModal();
+};
+demo.querySelector('button').onclick = () => demo.close();
+demo.onclick = (e) => { if (e.target === demo) demo.close(); };
+demo.onclose = () => { const f = demo.querySelector('iframe'); if (f) f.remove(); };
+
 /* ---------- Калькулятор ---------- */
 const a = $('perDay'), b = $('missed');
 for (let i = 0; i < 10; i++) $('ten10').append(el('i'));
