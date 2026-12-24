@@ -302,4 +302,5 @@ box.addEventListener('pointermove', (ev) => {
 });
 
 addEventListener('biz', setName);
+addEventListener('show', () => { setName(); window.BIZ = ''; }); // человечек показывает пример
 setName();

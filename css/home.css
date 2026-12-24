@@ -49,6 +49,7 @@ section{padding:clamp(96px,14vw,184px) 0}
 #nameMsg{margin-top:14px;color:#C4C7C8;min-height:1.5em}#nameMsg a{pointer-events:auto;display:inline-block;padding:6px 0;text-underline-offset:4px;color:#fff}
 
 /* Человечек-подсказчик */
+.hit{transform:scale(.92);filter:brightness(1.25)}
 #man{position:fixed;left:0;bottom:env(safe-area-inset-bottom);width:0;height:0;z-index:6;will-change:transform}
 #man svg{position:absolute;left:-46px;bottom:-4px;width:92px;height:99px;overflow:visible;pointer-events:none;touch-action:none}
 #man path{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:auto;cursor:grab;touch-action:none}

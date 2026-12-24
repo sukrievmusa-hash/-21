@@ -79,10 +79,12 @@ function frame(t) {
     vx *= 0.9;
   } else if (mode === 'air') {
     vy -= 2100 * dt; x += vx * dt; h += vy * dt;
+    if (tap && vy <= 0) { const t = tap; tap = null; t(); } // в верхней точке прыжка рука на кнопке
     if (x < 26 || x > W() - 26) { x = Math.max(26, Math.min(W() - 26, x)); vx *= -0.55; }
     if (h <= 0) {
       h = 0;
-      if (vy < -520) { vy *= -0.32; vx *= 0.5; hard = true; } else {
+      if (land) { const t = land; land = null; vx = vy = 0; mode = 'idle'; aim = STAND; t(); }
+      else if (vy < -520) { vy *= -0.32; vx *= 0.5; hard = true; } else {
         vx = vy = 0;
         if (hard) { mode = 'sit'; until = clock + 1.1; aim = { ...SIT }; talk(next(LAND)); } else aside();
         hard = false;
@@ -104,7 +106,7 @@ function aside() {
   mode = 'walk';
 }
 const go = () => { if (!raf && !box.hidden) { raf = requestAnimationFrame(frame); } };
-let hard = false;
+let hard = false, tap = null, land = null;
 
 /* ---------- Реплики ---------- */
 const turn = new Map(), next = (list) => { const n = turn.get(list) || 0; turn.set(list, n + 1); return list[n % list.length]; };
@@ -122,7 +124,7 @@ function talk(t, ms = 2200, hide = false) {
 bye.onclick = () => { box.remove(); io.disconnect(); clearTimeout(quiet); box.hidden = true; };
 
 /* ---------- Подсказки: каждая один раз, когда кнопка уже на экране ---------- */
-const HINTS = [['#nameForm .b', 'Впишите название и нажмите сюда'], ['#crmDemo', 'Откройте CRM и понажимайте'], ['#write', 'Написать Мусе можно здесь']];
+const HINTS = [['#nameForm .b', 'Впишите название и нажмите сюда', showName], ['#ans', '', showBot], ['#crmDemo', 'Откройте CRM и понажимайте'], ['#write', 'Написать Мусе можно здесь']];
 function guide(el, t) {
   const r = el.getBoundingClientRect(), c = r.left + r.width / 2, m = 44;
   target = el;
@@ -131,21 +133,86 @@ function guide(el, t) {
   if (calm || Math.abs(goal - x) < 40) { if (calm) x = goal; show(); } else { say.hidden = true; mode = 'walk'; then = show; go(); }
 }
 const near = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top > 40 && r.bottom < innerHeight; };
+
+/* ---------- Сам показывает, как это работает ---------- */
+let show = null; // текущий показ; если посетитель взялся сам, показ бросаем
+const live = (s, f) => () => { if (show === s) f(); };
+const pause = (s, ms) => new Promise((ok) => setTimeout(live(s, ok), ms));
+const walk = (s, to) => new Promise((ok) => { goal = Math.max(24, Math.min(W() - 24, to)); mode = 'walk'; then = live(s, ok); go(); });
+function stop() {
+  if (!show) return;
+  show = tap = land = then = null; say.hidden = true;
+  if (mode === 'walk' || mode === 'idle' || mode === 'point') { aside(); go(); }
+}
+// Подходит под кнопку, подпрыгивает и нажимает её рукой
+async function hit(s, el, act) {
+  const k = svg.clientHeight / 108, c = () => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  await walk(s, c()[0] - 17 * k);
+  await new Promise((ok) => {
+    side = 1; mode = 'air'; vx = 0; aim = { ...UP, af: 2.6, ef: 0, ab: -0.5 };
+    vy = Math.sqrt(4200 * Math.max(16, innerHeight - c()[1] - 86 * k));
+    tap = live(s, () => { el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 260); act(); });
+    land = live(s, ok); go();
+  });
+}
+async function showName(s) {
+  const input = document.getElementById('bizName'), word = 'Ваш бизнес';
+  if (input.value) { show = null; return; }
+  talk('Смотрите, как это работает', 2600);
+  for (let n = 1; n <= word.length; n++) { input.value = word.slice(0, n); await pause(s, 90); }
+  await hit(s, document.querySelector('#nameForm .b'), () => { window.BIZ = word; dispatchEvent(new Event('show')); });
+  await pause(s, 2600);
+  input.value = '';
+  s.end('Теперь впишите своё название');
+}
+async function showBot(s) {
+  const ans = document.getElementById('ans'), want = document.getElementById('want');
+  talk('Сейчас я побуду клиентом', 2600);
+  for (let n = 0; want.hidden && n < 40; n++) {
+    const list = ans.querySelectorAll('button');
+    if (!list.length) { await pause(s, 250); continue; }
+    const b = list[Math.floor(Math.random() * list.length)];
+    await hit(s, b, () => b.click());
+    await pause(s, 500);
+  }
+  s.end('Заявка готова. Теперь вы');
+}
+function perform(el, f) {
+  const s = show = { el, end: (t) => { show = null; guide(el, t); } };
+  f(s);
+}
+// Посетитель начал сам: человечек уступает
+function yours(e) {
+  const inName = e.target.closest('#nameForm'), inBot = e.target.closest('#bot');
+  if (inName) seen.add('#nameForm .b');
+  if (inBot) seen.add('#ans');
+  if (show && (inName || inBot)) { yieldName(); stop(); }
+}
+document.addEventListener('pointerdown', yours, true);
+document.addEventListener('focusin', yours);
+function yieldName() { const i = document.getElementById('bizName'); if (show && 'Ваш бизнес'.startsWith(i.value)) i.value = ''; }
 let ready = false, wait = 0;
 const seen = new Set();
 function check() {
-  if (!ready || mode === 'held' || mode === 'air' || (mode === 'walk' && then)) return;
-  for (const [q, t] of HINTS) {
+  if (!ready || show) return;
+  if (mode === 'held' || mode === 'air' || (mode === 'walk' && then)) { clearTimeout(wait); wait = setTimeout(check, 700); return; } // занят, проверим чуть позже
+  for (const [q, t, act] of HINTS) {
     const el = document.querySelector(q);
     if (!el || seen.has(q)) continue;
     const r = el.getBoundingClientRect();
-    if (r.top > 70 && r.top < innerHeight * 0.72 && r.height) { seen.add(q); return guide(el, t); }
+    if (r.top > 70 && r.top < innerHeight * 0.72 && r.height) {
+      seen.add(q);
+      if (act === showName && window.BIZ) continue; // открыли личную ссылку, название уже собрано
+      if (act && !calm) return perform(el, act);
+      if (t) return guide(el, t);
+    }
   }
 }
 // Ждём, пока прокрутка остановится: на ходу человечек не мешает
 const later = () => {
   // Кнопку пролистали: подсказка больше не нужна
-  if (mode === 'point' && !near(target)) { say.hidden = true; aside(); go(); }
+  if (show && !near(show.el)) { yieldName(); stop(); }
+  if ((mode === 'point' || (mode === 'walk' && then && !show)) && target && !near(target)) { then = null; say.hidden = true; aside(); go(); }
   clearTimeout(wait); wait = setTimeout(check, 450);
 };
 const io = { disconnect: () => { removeEventListener('scroll', later); clearTimeout(wait); ready = false; } };
@@ -156,6 +223,7 @@ addEventListener('resize', () => { if (x > W() - 26) { x = W() - 44; place(); } 
 let press = null, pokes = 0;
 svg.addEventListener('pointerdown', (e) => {
   if (e.button) return;
+  yieldName(); stop();
   e.preventDefault(); svg.setPointerCapture(e.pointerId);
   press = { x: e.clientX, y: e.clientY, dx: x - e.clientX, dy: h + e.clientY, t: e.timeStamp, far: false };
 });
