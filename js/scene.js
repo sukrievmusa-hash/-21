@@ -148,7 +148,7 @@ function spell() {
 function setName() {
   name = window.BIZ || '';
   if (!name) return;
-  clearTimeout(hint); clearTimeout(auto);
+  clearTimeout(auto);
   pop.hidden = true;
   spell();
   named = still ? 1 : 0; namedGoal = 1;
@@ -289,7 +289,6 @@ function hit(ev) {
 let hide = 0;
 box.addEventListener('click', (ev) => {
   const n = hit(ev), r = box.getBoundingClientRect();
-  clearTimeout(hint);
   if (n < 0 || namedGoal) { pop.hidden = true; return; }
   open(n, ev.clientX - r.left, ev.clientY - r.top);
 });
@@ -304,14 +303,6 @@ function open(n, x, y) {
   hide = setTimeout(() => { pop.hidden = true; }, 6000);
   play();
 }
-// Один раз показываем сами, что на вопросы можно нажимать
-const hint = still ? 0 : setTimeout(() => {
-  if (!goal || !seen) return;
-  const n = narrow ? 3 : 7;
-  mesh.getMatrixAt(n, m);
-  p.setFromMatrixPosition(m).applyMatrix4(group.matrixWorld).project(camera);
-  open(n, (p.x + 1) / 2 * box.clientWidth, (1 - p.y) / 2 * box.clientHeight);
-}, 6500);
 let tick = 0;
 box.addEventListener('pointermove', (ev) => {
   if (ev.pointerType !== 'mouse' || ev.timeStamp - tick < 80) return;
