@@ -213,10 +213,7 @@ function pose() {
     mini.instanceMatrix.needsUpdate = true;
   }
   mesh.instanceMatrix.needsUpdate = words.instanceMatrix.needsUpdate = true;
-  // При прокрутке фигура поворачивается и летит навстречу
-  const away = still ? 0 : Math.min(1, scrollY / box.clientHeight);
-  group.position.z = away * 1.5;
-  group.rotation.set(0.08 + py * 0.12 + away * 0.15, away * 0.3 - 0.32 * (1 - named * 0.6) + Math.sin(time * 0.25) * 0.07 + px * 0.22, 0);
+  group.rotation.set(0.08 + py * 0.12, -0.32 * (1 - named * 0.6) + Math.sin(time * 0.25) * 0.07 + px * 0.22, 0);
 }
 
 let wasNarrow = null, weak = false, slow = 0, count = 0;

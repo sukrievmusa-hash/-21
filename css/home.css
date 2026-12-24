@@ -22,20 +22,15 @@ section{padding:clamp(96px,14vw,184px) 0}
 .dark{background:var(--deep);color:#fff}.dark .lead{color:#B9BCBD}
 
 /* Шапка */
-/* Чёрный почти непрозрачный: иначе Chromium обрезает снизу canvas, который лежит под шапкой */
-.bar{position:sticky;top:0;z-index:10;background:#000000fe;color:#fff}
+.bar{position:sticky;top:0;z-index:10;background:var(--deep);color:#fff}
 .bar .w{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:calc(64px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
 .bar b{font-size:21px;letter-spacing:-.02em}
 .bar nav{display:flex;gap:28px;font-size:16px}
 .bar a{text-decoration:none;padding:12px 0;transition:color .2s}.bar a.cur{color:var(--go)}.bar a:hover{color:var(--go)}
 #prog{display:block;height:2px;background:var(--go);transform:scaleX(0);transform-origin:0 50%}
 
-/* 3D-фон: над цветом раздела, но под текстом */
-#flow{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none;opacity:0}
-section>.w{position:relative;z-index:2}
-
 /* Первый экран */
-.hero{color:#fff;position:relative;z-index:3;overflow:hidden;min-height:calc(100svh - 66px);display:grid;align-items:center;background:#000000fe}
+.hero{color:#fff;position:relative;overflow:hidden;min-height:calc(100svh - 66px);display:grid;align-items:center;background:#000}
 #scene{position:absolute;inset:0}#scene canvas{display:block;width:100%;height:100%}
 .hero .w{position:relative;width:100%;pointer-events:none;padding-top:40px;padding-bottom:72px}
 .hero .w>*{max-width:640px}.hero .lead{max-width:22em;color:#C4C7C8}.hero .b:not(.p){background:rgba(0,0,0,.7)}.hero a,.hero button{pointer-events:auto}
