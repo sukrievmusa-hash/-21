@@ -1,0 +1,5 @@
+# Поиску и ИИ-помощникам можно читать сайт
+User-agent: *
+Allow: /
+
+Sitemap: https://jazylam.kz/sitemap.xml

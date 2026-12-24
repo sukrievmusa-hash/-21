@@ -124,6 +124,9 @@ section{padding:clamp(96px,14vw,184px) 0}
 .sites .mine p{margin:16px auto 0;font-size:17px;line-height:1.35;color:#5A5C5E}
 .mine i{display:block;margin-top:24px;background:var(--go);padding:14px;border-radius:6px;font-style:normal;font-weight:600}
 
+.soft{background:var(--soft)}
+.serv{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:56px}
+.serv li{border-top:2px solid var(--ink);padding-top:22px}.serv p{margin-top:12px;max-width:24em}
 .end h2{font-size:clamp(42px,7vw,96px);max-width:10em}
 footer{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:120px;padding-top:20px;border-top:1px solid #2C2C2C;font-size:16px;color:#B9BCBD}
 footer>*{padding:12px 0}
@@ -141,7 +144,7 @@ footer>*{padding:12px 0}
 main section,.end{position:relative}
 /* Угол-скобка на стыке разделов */
 main section:before,.end:before{content:"";position:absolute;top:0;left:50%;width:88px;height:30px;margin-left:-44px;background:var(--from);clip-path:polygon(0 0,100% 0,50% 100%)}
-#bot:before,#work:before{--from:#000}#ns:before,.end:before{--from:#fff}
+#bot:before,#work:before{--from:#000}#ns:before,#services:before{--from:#fff}.end:before{--from:var(--soft)}
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){
 section h2,section .lead,.pick,.facts,.sys,.sites li,.me>img{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
 @keyframes rise{from{opacity:0;transform:translateY(56px)}}
@@ -159,6 +162,7 @@ section h2,section .lead,.pick,.facts,.sys,.sites li,.me>img{animation:rise line
 .hero .w{padding-top:30px}
 .hero .btns .b{flex:1 1 auto}
 .demo,.ten{grid-template-columns:minmax(0,1fr)}
+.serv{grid-template-columns:minmax(0,1fr);gap:32px;margin-top:40px}
 .sys{grid-template-columns:minmax(0,1fr);margin-top:88px;gap:56px}.shots{padding-left:26%}
 #demo{border-radius:0}
 /* Заявка над чатом: видно, как она заполняется */
