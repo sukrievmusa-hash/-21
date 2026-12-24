@@ -35,9 +35,6 @@ section{padding:clamp(96px,14vw,184px) 0}
 .hero .w{position:relative;width:100%;pointer-events:none;padding-top:40px;padding-bottom:72px}
 .hero .w>*{max-width:640px}.hero .lead{max-width:22em;color:#C4C7C8}.hero .b:not(.p){background:rgba(0,0,0,.7)}.hero a,.hero button{pointer-events:auto}
 
-#talk{position:absolute;width:min(290px,calc(100% - 24px));padding:14px;border-radius:10px;background:#E4E7E8;color:var(--ink);font-size:16px;line-height:1.35;display:grid;gap:8px;box-shadow:0 30px 60px -16px rgba(0,0,0,.6);pointer-events:none}
-#talk p{padding:9px 13px;border-radius:14px;background:#fff;justify-self:start;animation:up .25s both}
-#talk p+p{background:#C4F1F5;justify-self:end;animation-delay:.55s}
 
 #nameForm{margin-top:36px}
 #nameForm label{font-weight:600;display:block;margin-bottom:10px}
@@ -151,13 +148,15 @@ section h2,section .lead,.pick,.facts,.sys,.sites li,.me>img{animation:rise line
 }}
 
 @media(min-width:900px){#yours>a{height:520px}#yours h3{font-size:44px;max-width:9em}#yours .phone{left:auto;right:12%;margin:0;top:70px;width:320px}}
+@media(min-width:900px) and (max-width:1180px){#nameForm{max-width:40vw}.hero .lead{max-width:17em}}
 @media(max-width:899px){
 #man svg{width:74px;height:80px;left:-37px}#manSay{bottom:86px;max-width:210px;font-size:15px}
 .ask input{padding:12px 14px;font-size:17px;min-width:0}.ask .b{padding:12px 26px 12px 16px}
 .me{grid-template-columns:minmax(0,1fr)}.me>img{max-width:320px;margin:0 auto}
 .bar nav a:not(:last-child):not(.m){display:none}
-.hero{align-items:start;min-height:max(calc(100svh - 66px),760px)}
-.hero .w{padding-top:44px}
+.hero{align-items:start;min-height:max(calc(100svh - 66px),900px)}
+#nameForm{margin-top:24px}
+.hero .w{padding-top:30px}
 .hero .btns .b{flex:1 1 auto}
 .demo,.ten{grid-template-columns:minmax(0,1fr)}
 .sys{grid-template-columns:minmax(0,1fr);margin-top:88px;gap:56px}.shots{padding-left:26%}

@@ -160,8 +160,11 @@ async function showName(s) {
   if (input.value) { show = null; return; }
   talk('Смотрите, как это работает', 2600);
   for (let n = 1; n <= word.length; n++) { input.value = word.slice(0, n); await pause(s, 90); }
-  await hit(s, document.querySelector('#nameForm .b'), () => { window.BIZ = word; dispatchEvent(new Event('show')); });
-  await pause(s, 2600);
+  await hit(s, document.querySelector('#nameForm .b'), () => dispatchEvent(new Event('show')));
+  await walk(s, 28);
+  // Ждём, пока бот ответит и выйдет заявка
+  await Promise.race([new Promise((ok) => addEventListener('told', live(s, ok), { once: true })), pause(s, 14000)]);
+  await pause(s, 3200); // даём рассмотреть заявку
   input.value = '';
   s.end('Теперь впишите своё название');
 }
@@ -252,7 +255,7 @@ svg.addEventListener('pointerup', drop); svg.addEventListener('pointercancel', d
 
 // Радуется, когда посетитель сделал то, что подсказали
 const cheer = (t) => { if (!ready || mode === 'held' || mode === 'air') return; then = null; mode = 'air'; aim = UP; vy = 480; vx = 0; talk(t, 2600); go(); };
-addEventListener('biz', () => cheer('Готово. Листайте вниз'));
+addEventListener('biz', () => cheer('Смотрите, это ваш бот'));
 
 // Появляется не сразу: сначала человек читает первый экран
 setTimeout(() => { ready = true; box.hidden = false; draw(); place(); if (calm) { x = 44; place(); } check(); if (mode === 'idle' && x < 0) { goal = 44; mode = 'walk'; go(); } }, 2500);

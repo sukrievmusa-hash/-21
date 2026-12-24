@@ -61,16 +61,17 @@ function setBiz(v) {
   biz = v.replace(/\s+/g, ' ').trim().slice(0, 24);
   if (!biz) return;
   window.BIZ = biz;
-  dispatchEvent(new Event('biz')); // 3D-сцена складывает название из сообщений
   $('chatName').textContent = biz + ', бот в WhatsApp';
   document.querySelectorAll('[data-biz]').forEach((x) => { x.textContent = biz; });
   $('yours').hidden = false;
   $('endH').textContent = 'Давайте разберём ' + biz;
   $('write').href = wa('Хочу обсудить бота, CRM или сайт.');
-  const l = el('a', '', 'Теперь посмотрите вашего бота'); l.href = '#bot';
+  const l = el('a', '', 'Теперь поговорите с вашим ботом'); l.href = '#bot';
   $('nameMsg').replaceChildren(l);
   // Пример разговора подбираем по названию, если оно говорит о деле
   const n = /барбер|салон|бьюти|beauty|barber|студи|клиник|стомат/i.test(biz) ? 2 : /кафе|кофе|пицц|суши|ролл|доставк|донер|ресторан|food|pizza/i.test(biz) ? 1 : -1;
+  window.BIZ_KIND = Math.max(0, n);
+  dispatchEvent(new Event('biz')); // телефон на первом экране отвечает от имени этого бизнеса
   if (n < 0) start(current); else $('biz').querySelectorAll('button')[n].click();
 }
 $('nameForm').onsubmit = (e) => { e.preventDefault(); $('bizName').blur(); setBiz($('bizName').value); };
