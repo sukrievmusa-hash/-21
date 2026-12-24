@@ -13,6 +13,16 @@ scene.add(world, new T.HemisphereLight(0xffffff, 0x4a4f55, 2.4));
 const sun = new T.DirectionalLight(0xffffff, 2.6);
 sun.position.set(-4, 7, 9);
 scene.add(sun);
+// Мягкие отражения на корпусе: светлые полосы, как от окон
+{
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d'); g.fillStyle = '#15181a'; g.fillRect(0, 0, 256, 128);
+  g.filter = 'blur(5px)';
+  [[30, 18, 26, 74, '#fff'], [112, 10, 40, 30, '#dfe8ea'], [196, 24, 18, 70, '#9fe6ee'], [160, 60, 12, 50, '#ffd9a6']].forEach(([x, y, w, h, f]) => { g.fillStyle = f; g.fillRect(x, y, w, h); });
+  const e = new T.CanvasTexture(c); e.mapping = T.EquirectangularReflectionMapping; e.colorSpace = T.SRGBColorSpace;
+  const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(e).texture; pm.dispose(); e.dispose();
+  scene.environmentIntensity = 0.7;
+}
 
 /* ---------- Рассказ ---------- */
 // Примеры разговоров: общий, доставка еды, салон
@@ -28,12 +38,24 @@ let story = STORY[0], name = 'Ваш бизнес', t = still ? END : 0, on = st
 
 /* ---------- Рисование на картинках ---------- */
 const font = (g, s, w = 500) => { g.font = w + ' ' + s + 'px "Golos Text", system-ui, sans-serif'; };
-function sheet(w, h, k) {
-  const c = document.createElement('canvas'); c.width = w * k; c.height = h * k;
-  const g = c.getContext('2d'), map = new T.CanvasTexture(c);
-  g.scale(k, k); g.textBaseline = 'middle';
-  map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
-  return { g, map, w, h, mesh: new T.Mesh(new T.PlaneGeometry(w / U, h / U), new T.MeshBasicMaterial({ map, transparent: true })) };
+// Картинка всегда рисуется точка в точку под экран посетителя, поэтому буквы не мылятся
+let sharp = 0;
+const sheets = new Set();
+function sheet(w, h) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  const s = { g, w, h, mesh: new T.Mesh(new T.PlaneGeometry(w / U, h / U), new T.MeshBasicMaterial({ transparent: true })) };
+  s.fit = () => {
+    if (s.map) s.map.dispose();
+    c.width = Math.round(w * sharp); c.height = Math.round(h * sharp);
+    g.setTransform(sharp, 0, 0, sharp, 0, 0); g.textBaseline = 'middle';
+    s.map = new T.CanvasTexture(c);
+    s.map.colorSpace = T.SRGBColorSpace; s.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    s.map.generateMipmaps = false; s.map.minFilter = T.LinearFilter;
+    s.mesh.material.map = s.map; s.mesh.material.needsUpdate = true;
+  };
+  if (sharp) s.fit();
+  sheets.add(s);
+  return s;
 }
 function pill(g, x, y, w, h, r, c) { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
 function wrap(g, s, max) {
@@ -48,66 +70,102 @@ function plate(w, h, r, depth, color, rough = 0.45, metal = 0.1) {
   s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2);
   s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI);
   s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
-  const g = new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 3, curveSegments: 10 });
-  g.translate(0, 0, -depth - 0.025); // лицевая сторона ровно на нуле
+  const g = new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 5, curveSegments: 22 });
+  g.translate(0, 0, -depth - 0.03); // лицевая сторона ровно на нуле
   return new T.Mesh(g, new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal }));
 }
 
 /* ---------- Телефон ---------- */
 const PW = 290, PH = 560;
-const phone = new T.Group(), screen = sheet(PW - 14, PH - 14, 2.5);
+const phone = new T.Group(), screen = sheet(PW, PH), B = 8; // B: чёрная рамка вокруг экрана
 screen.mesh.position.z = 0.006;
-phone.add(plate(PW / U, PH / U, 0.4, 0.26, '#5A5F64', 0.3, 0.55), screen.mesh);
-[[1.2, 0.7], [0.2, 0.45]].forEach(([y, h]) => { const b = new T.Mesh(new T.BoxGeometry(0.05, h, 0.09), new T.MeshStandardMaterial({ color: '#5A5F64', roughness: 0.3, metalness: 0.55 })); b.position.set(PW / U / 2 + 0.03, y, -0.14); phone.add(b); });
+phone.add(plate(PW / U, PH / U, 0.4, 0.26, '#8A9095', 0.26, 0.9), screen.mesh);
+[[1.2, 0.7], [0.2, 0.45]].forEach(([y, h]) => { const b = new T.Mesh(new T.BoxGeometry(0.05, h, 0.09), new T.MeshStandardMaterial({ color: '#8A9095', roughness: 0.26, metalness: 0.9 })); b.position.set(PW / U / 2 + 0.03, y, -0.14); phone.add(b); });
 world.add(phone);
 
 let spots = []; // где в чате стоят вопросы клиента, туда они и летят
 const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const out = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+function ticks(g, x, y) {
+  g.strokeStyle = '#0A8C9A'; g.lineWidth = 1.3; g.lineCap = g.lineJoin = 'round';
+  [0, 4].forEach((d) => { g.beginPath(); g.moveTo(x + d, y); g.lineTo(x + d + 2.6, y + 2.8); g.lineTo(x + d + 8, y - 3.2); g.stroke(); });
+}
 function chat() {
-  const { g, w, h } = screen;
-  g.clearRect(0, 0, w, h);
-  g.save(); g.beginPath(); g.roundRect(0, 0, w, h, 34); g.clip();
-  g.fillStyle = '#E4E7E8'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#0B0B0B'; g.fillRect(0, 0, w, 74);
-  pill(g, w / 2 - 34, 9, 68, 15, 8, '#2B2D30');
-  pill(g, 14, 32, 32, 32, 16, '#00C2D4');
-  g.textAlign = 'center'; g.fillStyle = '#001A1D'; font(g, 16, 700); g.fillText(name[0].toUpperCase(), 30, 49);
+  const { g } = screen, w = PW - B * 2, h = PH - B * 2;
+  g.clearRect(0, 0, PW, PH);
+  pill(g, 0, 0, PW, PH, 40, '#050505');
+  g.save(); g.translate(B, B); g.beginPath(); g.roundRect(0, 0, w, h, 33); g.clip();
+  g.fillStyle = '#E6EAEB'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#101213'; g.fillRect(0, 0, w, 84);
+  // Строка состояния: время, вырез, сеть и батарея
+  g.textAlign = 'left'; g.fillStyle = '#fff'; font(g, 12, 600); g.fillText('23:12', 24, 17);
+  pill(g, w / 2 - 32, 8, 64, 18, 9, '#000');
+  [4, 6, 8, 10].forEach((b, i) => pill(g, w - 60 + i * 4.5, 22 - b, 3, b, 1, '#fff'));
+  g.strokeStyle = '#8A9093'; g.lineWidth = 1; g.beginPath(); g.roundRect(w - 38, 12, 19, 10, 3); g.stroke(); pill(g, w - 36, 14, 12, 6, 1.5, '#fff');
+  // Шапка чата
+  g.strokeStyle = '#fff'; g.lineWidth = 1.8; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(19, 50); g.lineTo(13, 56); g.lineTo(19, 62); g.stroke();
+  pill(g, 28, 39, 34, 34, 17, '#00C2D4');
+  g.textAlign = 'center'; g.fillStyle = '#001A1D'; font(g, 17, 700); g.fillText(name[0].toUpperCase(), 45, 57);
   g.textAlign = 'left'; g.fillStyle = '#fff'; font(g, 16, 600);
-  let n = name; while (g.measureText(n).width > w - 74) n = n.slice(0, -2) + '…';
-  g.fillText(n, 56, 41);
-  g.fillStyle = '#9DA3A6'; font(g, 12); g.fillText('бот в WhatsApp', 56, 59);
-  let y = 86; spots = [];
+  let n = name; while (g.measureText(n).width > w - 84) n = n.replace('…', '').slice(0, -1) + '…';
+  g.fillText(n, 71, 49);
+  const typing = story.talk.some((q, i) => t > reply(i) - 0.7 && t < reply(i));
+  g.fillStyle = typing ? '#5FE0EC' : '#A9AFB2'; font(g, 12); g.fillText(typing ? 'печатает…' : 'бот в WhatsApp', 71, 67);
+  let y = 95; spots = [];
   const say = (text, mine, at) => {
     font(g, 15);
-    const lines = wrap(g, text, w * 0.7), bw = Math.max(...lines.map((l) => g.measureText(l).width)) + 24, bh = lines.length * 19 + 15, x = mine ? w - 12 - bw : 12;
+    const lines = wrap(g, text, w * 0.72 - 22), meta = mine ? 56 : 41, lw = lines.map((l) => g.measureText(l).width), lastW = lw[lw.length - 1];
+    // Время встаёт в последнюю строку, если для него есть место
+    const bw = Math.max(...lw, Math.min(w * 0.72, lastW + meta + 6)) + 22, own = lastW + meta + 6 > bw - 22, bh = lines.length * 19 + 13 + (own ? 13 : 0), x = mine ? w - 12 - bw : 12;
     if (!mine) spots.push([x + bw / 2 - w / 2, h / 2 - y - bh / 2]);
-    const a = out((t - at) / 0.3);
+    const a = still ? 1 : out((t - at) / 0.28), dy = (1 - a) * 10;
     if (a > 0) {
       g.globalAlpha = a;
-      pill(g, x, y + (1 - a) * 10, bw, bh, 13, mine ? '#BDEFF4' : '#fff');
-      g.fillStyle = '#0B0B0B'; lines.forEach((l, i) => g.fillText(l, x + 12, y + (1 - a) * 10 + 17.5 + i * 19));
+      g.shadowColor = 'rgba(0,20,25,.16)'; g.shadowBlur = 2 * sharp; g.shadowOffsetY = sharp;
+      g.fillStyle = mine ? '#C4F3F7' : '#fff'; g.beginPath(); g.roundRect(x, y + dy, bw, bh, mine ? [13, 13, 3, 13] : [13, 13, 13, 3]); g.fill();
+      g.shadowColor = 'transparent';
+      font(g, 15); g.fillStyle = '#0B0B0B'; lines.forEach((l, i) => g.fillText(l, x + 11, y + dy + 16.5 + i * 19));
+      font(g, 10.5); g.fillStyle = mine ? '#3F6A70' : '#6B7073'; g.fillText('23:12', x + bw - meta + 4, y + dy + bh - 9);
+      if (mine) ticks(g, x + bw - 21, y + dy + bh - 9);
       g.globalAlpha = 1;
     } else if (mine && t > at - 0.7) { // бот печатает
-      pill(g, w - 64, y, 52, 30, 13, '#BDEFF4');
-      for (let k = 0; k < 3; k++) { g.globalAlpha = 0.35 + 0.65 * Math.max(0, Math.sin(t * 9 - k * 0.9)); pill(g, w - 50 + k * 10, y + 12, 6, 6, 3, '#0A5A62'); }
+      pill(g, w - 66, y, 54, 32, 13, '#C4F3F7');
+      for (let k = 0; k < 3; k++) { g.globalAlpha = 0.35 + 0.65 * Math.max(0, Math.sin(t * 9 - k * 0.9)); pill(g, w - 52 + k * 10, y + 13, 6, 6, 3, '#0A5A62'); }
       g.globalAlpha = 1;
     }
-    y += bh + 7;
+    y += bh + (mine ? 9 : 5);
   };
   story.talk.forEach(([q, a], i) => { say(q, false, land(i)); say(a, true, reply(i)); });
-  pill(g, 12, h - 50, w - 24, 36, 18, '#fff');
-  g.fillStyle = '#8A9093'; font(g, 14); g.fillText('Сообщение', 28, h - 31);
+  pill(g, 10, h - 52, w - 66, 38, 19, '#fff');
+  g.fillStyle = '#6B7073'; font(g, 14); g.fillText('Сообщение', 26, h - 32);
+  pill(g, w - 48, h - 52, 38, 38, 19, '#00C2D4');
+  g.fillStyle = '#001A1D'; g.beginPath(); g.moveTo(w - 36, h - 41); g.lineTo(w - 20, h - 33); g.lineTo(w - 36, h - 25); g.lineTo(w - 33, h - 33); g.closePath(); g.fill();
+  pill(g, w / 2 - 42, h - 7, 84, 3.5, 2, '#0B0B0B');
   g.restore();
   screen.map.needsUpdate = true;
+}
+// Что сейчас видно в чате: пока ключ тот же, рисовать заново не нужно
+function key() {
+  let k = '';
+  story.talk.forEach((q, i) => {
+    [land(i), reply(i)].forEach((at) => { k += t < at ? 0 : t < at + 0.28 ? t : 1; });
+    if (t > reply(i) - 0.7 && t < reply(i)) k += 'п' + Math.floor(t * 15);
+  });
+  return k;
 }
 
 /* ---------- Готовая заявка ---------- */
 const CW = 270, CH = 178, cards = [];
 function card(i) {
-  const c = new T.Group(), s = sheet(CW, CH, 2.5);
+  const c = new T.Group(), s = sheet(CW, CH);
   s.mesh.position.z = 0.03;
   c.add(plate(CW / U, CH / U, 0.14, 0.08, i ? '#C9CCCE' : '#FFFFFF', 0.6, 0), s.mesh);
+  // Тень под заявкой, чтобы она отрывалась от телефона
+  const d = document.createElement('canvas'); d.width = 256; d.height = 180;
+  const g = d.getContext('2d'); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 26; g.shadowOffsetX = 400; g.fillRect(40 - 400, 40, 176, 100);
+  const sh = new T.Mesh(new T.PlaneGeometry(CW / U * 1.45, CH / U * 1.75), new T.MeshBasicMaterial({ map: new T.CanvasTexture(d), transparent: true, depthWrite: false }));
+  sh.position.set(0, -0.12, -0.16); sh.visible = !i;
+  c.add(sh);
   world.add(c); cards.push({ c, s });
 }
 card(0); card(1); card(2);
@@ -134,7 +192,7 @@ function fill() {
 const COLORS = [['#00C2D4', '#001A1D'], ['#F7F7F6', '#0B0B0B'], ['#EBA043', '#170C00'], ['#2B2D30', '#FFFFFF']];
 function bubble(text, n) {
   const g0 = document.createElement('canvas').getContext('2d'); font(g0, 17, 600);
-  const w = Math.ceil(g0.measureText(text).width) + 36, h = 44, b = new T.Group(), s = sheet(w, h, 2), [bg, ink] = COLORS[n % 4];
+  const w = Math.ceil(g0.measureText(text).width) + 36, h = 44, b = new T.Group(), s = sheet(w, h), [bg, ink] = COLORS[n % 4];
   s.mesh.position.z = 0.03;
   const p = plate(w / U, h / U, 0.14, 0.12, bg, 0.42, 0.05);
   // Хвостик сообщения
@@ -143,8 +201,9 @@ function bubble(text, n) {
   tm.position.set(-w / U / 2, -h / U / 2 + 0.08, -0.13);
   b.add(p, tm, s.mesh);
   const draw = () => { s.g.clearRect(0, 0, w, h); s.g.textAlign = 'center'; s.g.fillStyle = ink; font(s.g, 17, 600); s.g.fillText(text, w / 2, h / 2 + 1); s.map.needsUpdate = true; };
-  draw(); world.add(b);
-  return { b, draw, w, free: () => { world.remove(b); b.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } };
+  if (sharp) draw();
+  world.add(b);
+  return { b, draw, w, free: () => { world.remove(b); sheets.delete(s); b.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } };
 }
 // Место каждого вопроса вокруг телефона: x, y в пикселях, глубина. Первые три говорит наш клиент
 const WIDE = [[-205, 215, 0.7], [215, 150, 0.8], [-215, -95, 0.9], [225, 265, -1], [-185, 60, -1.2], [245, 20, -0.6], [-190, -235, -0.8], [235, -110, 0.3], [150, -275, 0.6], [-60, 318, -1]];
@@ -155,7 +214,7 @@ const others = OTHERS.map((q, n) => bubble(q, n + 3));
 function cast() {
   asks.forEach((a) => a.free());
   asks = story.talk.map(([q], n) => bubble(q, n));
-  fill();
+  if (sharp) fill();
 }
 
 // Скобки кода < > с аватарки обнимают телефон
@@ -170,13 +229,13 @@ function bracket(color, dir) {
 const left = bracket('#00C2D4', 1), right = bracket('#EBA043', -1);
 
 /* ---------- Кадр ---------- */
-let narrow = false, time = 0, px = 0, py = 0, drawn = -1;
+let narrow = false, time = 0, px = 0, py = 0, drawn = '';
 const v = new T.Vector3();
 function pose() {
-  // Чат перерисовываем, только когда в нём что-то меняется
-  if (t !== drawn && (t < CARD || drawn < CARD)) { drawn = t; chat(); }
+  const now = key();
+  if (now !== drawn) { drawn = now; chat(); }
   const done = ease((t - CARD) / 1.1), at = narrow ? TIGHT : WIDE;
-  phone.rotation.set(0.04 + py * 0.08, (narrow ? 0.16 : 0.26) + Math.sin(time * 0.5) * 0.05 + px * 0.2, -0.02);
+  phone.rotation.set(0.04 + py * 0.08, (narrow ? 0.12 : 0.24) + Math.sin(time * 0.5) * (narrow ? 0.025 : 0.04) + px * 0.2, -0.02);
   phone.position.set(narrow ? 0 : -done * 0.35, Math.sin(time * 0.7) * 0.04, 0);
   phone.updateMatrix();
   const float = (o, n, go) => {
@@ -204,12 +263,12 @@ function pose() {
   left.rotation.y = 0.25 + Math.sin(time * 0.4) * 0.12; right.rotation.y = -0.25 + Math.sin(time * 0.4) * 0.12;
 }
 
-let weak = false, slow = 0, count = 0;
+let ratio = Math.min(devicePixelRatio, 3), slow = 0, count = 0;
 function size() {
   const w = box.clientWidth, h = box.clientHeight;
   if (!w || !h) return;
   narrow = w < 900;
-  renderer.setPixelRatio(weak ? 1 : Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(ratio);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.position.z = h / U / 2 / Math.tan(FOV * Math.PI / 360);
@@ -219,16 +278,20 @@ function size() {
   const k = narrow ? 0.86 : Math.min(1.08, (h - 90) / PH), form = document.getElementById('nameForm').getBoundingClientRect(), top = form.bottom - box.getBoundingClientRect().top + 16;
   world.scale.setScalar(k);
   world.position.set(narrow ? 0 : (Math.min(w * 0.7, w - 330 * k) - w / 2) / U, narrow ? (h / 2 - top - PH * k / 2) / U : 0, 0);
+  // Плотность картинок под настоящий размер телефона на экране
+  const d = Math.min(4, Math.max(1.5, k * ratio * 1.08));
+  if (Math.abs(d - sharp) > 0.05) { sharp = d; sheets.forEach((s) => s.fit()); redraw(); }
   show();
 }
+function redraw() { asks.concat(others).forEach((o) => o.draw()); fill(); drawn = ''; }
 function show() { pose(); renderer.render(scene, camera); }
 
 let seen = true, last = 0, raf = 0;
 function frame(now) {
   raf = 0;
   const gap = now - last, dt = Math.min(0.05, gap / 1000 || 0.016);
-  // Если телефон не успевает, снижаем чёткость, а не плавность
-  if (!weak && gap < 250 && ++count > 5) { slow += (gap - slow) * 0.06; if (count > 50 && slow > 25) { weak = true; size(); } }
+  // Слабому телефону немного снижаем чёткость, но не ниже двух точек на пиксель
+  if (ratio > 2 && gap < 250 && ++count > 20) { slow += (gap - slow) * 0.04; if (count > 90 && slow > 28) { ratio = 2; size(); } }
   last = now;
   time += dt;
   const was = t;
@@ -240,7 +303,7 @@ function frame(now) {
 function play() { if (!raf && seen && !document.hidden && !still) raf = requestAnimationFrame(frame); }
 function tell(again) {
   clearTimeout(auto);
-  on = true; drawn = -1;
+  on = true; drawn = '';
   if (still) t = END; else if (again) t = 0;
   show(); play();
 }
@@ -266,4 +329,4 @@ setName();
 play();
 
 // Шрифт сайта подгружается позже: переписываем тексты, когда он готов
-Promise.all([500, 600, 700].map((w) => document.fonts.load(w + ' 17px "Golos Text"', 'Привет Қанша ұ'))).then(() => { others.forEach((o) => o.draw()); cast(); drawn = -1; show(); }).catch(() => {});
+Promise.all([500, 600, 700].map((w) => document.fonts.load(w + ' 17px "Golos Text"', 'Привет Қанша ұ'))).then(() => { cast(); redraw(); show(); }).catch(() => {});
