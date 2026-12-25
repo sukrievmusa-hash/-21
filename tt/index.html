@@ -30,6 +30,7 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .pts b{color:#eda041;font-size:18px;line-height:1}
 .hint{font-size:13px;color:#8f877c;line-height:1.4}
 .hint[hidden]{display:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:70px 18px 18px;z-index:9}.ov[hidden]{display:none}.ovb{background:#1c1815;border:1px solid #3a322b;border-radius:20px;padding:20px;max-width:420px;display:grid;gap:12px;text-align:left;font-size:15px;line-height:1.45;position:relative}.ovb .b{min-height:48px;font-size:15px}.arr{position:fixed;top:8px;right:18px;font-size:44px;color:#eda041;animation:bo 1s infinite alternate}@keyframes bo{to{transform:translate(4px,-6px)}}
 .badge{display:inline-block;background:rgba(237,160,65,.14);color:#eda041;border-radius:30px;padding:6px 12px;font-size:13px;font-weight:700}
 </style>
 </head>
@@ -43,7 +44,7 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
   <a class="b pri" id="dl" href="https://sukrievmusa-hash.github.io/kuhni-viz/?install=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Скачать приложение</a>
   <a class="b sec" id="op" href="https://sukrievmusa-hash.github.io/kuhni-viz/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>Открыть сайт</a>
  </div>
- <p class="hint" id="h" hidden>Если кнопка не сработала, нажмите ⋮ вверху и выберите «Открыть в браузере».</p>
+ <p class="hint" id="h" hidden>Чтобы установить приложение, нажмите ••• вверху справа и выберите «Открыть в браузере».</p>
  <div class="strip">
   <img src="s1.jpg" alt="Кухня в 3D" loading="lazy"><img src="s2.jpg" alt="Стиль лофт" loading="lazy"><img src="s3.jpg" alt="Вечерняя подсветка" loading="lazy"><img src="s4.jpg" alt="КП клиенту" loading="lazy">
  </div>
@@ -54,19 +55,24 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
  </ul>
  <p class="hint">Для мастеров кухонь и шкафов на заказ</p>
 </main>
+<div class="ov" id="ov" hidden><div class="ovb"><div class="arr">↗</div><p><b>Откройте страницу в браузере</b></p><p>Внутри TikTok приложение не установить. Нажмите <b>•••</b> вверху справа и выберите <b>«Открыть в браузере»</b>, затем снова «Скачать приложение».</p><a class="b sec" id="ovsite" href="https://sukrievmusa-hash.github.io/kuhni-viz/">Пока просто открыть сайт</a><button class="b sec" id="ovx">Понятно</button></div></div>
 <script>
 // Ссылка на Google Play: вписать, когда приложение опубликуют.
 const PLAY='';
 const SITE='sukrievmusa-hash.github.io/kuhni-viz/';
-const ua=navigator.userAgent,android=/Android/i.test(ua),inApp=/TikTok|musical_ly|Bytedance|BytedanceWebview|Instagram|FBAN|FBAV/i.test(ua);
-const dl=document.getElementById('dl'),op=document.getElementById('op');
+const ua=navigator.userAgent,android=/Android/i.test(ua),inApp=/TikTok|musical_ly|Bytedance|BytedanceWebview|trill|Instagram|FBAN|FBAV/i.test(ua);
+const dl=document.getElementById('dl'),ov=document.getElementById('ov');
 if(PLAY&&android)dl.href=PLAY;
-else if(android&&inApp){
- // Из TikTok открываем сразу в Chrome: внутри TikTok приложение не установить.
- dl.href='intent://'+SITE+'?install=1#Intent;scheme=https;package=com.android.chrome;end';
- op.href='intent://'+SITE+'#Intent;scheme=https;package=com.android.chrome;end';
+else if(inApp){
+ // Во встроенном браузере TikTok установка не работает: пробуем открыть Chrome, иначе показываем подсказку.
+ dl.addEventListener('click',e=>{e.preventDefault();
+  if(android){let gone=false;const h=()=>{gone=true};addEventListener('blur',h,{once:true});document.addEventListener('visibilitychange',h,{once:true});
+   try{location.href='intent://'+SITE+'?install=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://'+SITE+'?install=1')+';end'}catch(x){}
+   setTimeout(()=>{if(!gone)ov.hidden=false},900)}
+  else ov.hidden=false});
  document.getElementById('h').hidden=false;
-}else if(inApp)document.getElementById('h').hidden=false;
+}
+document.getElementById('ovx').onclick=()=>{ov.hidden=true};
 </script>
 </body>
 </html>
