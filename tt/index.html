@@ -65,11 +65,8 @@ const dl=document.getElementById('dl'),ov=document.getElementById('ov');
 if(PLAY&&android)dl.href=PLAY;
 else if(inApp){
  // Во встроенном браузере TikTok установка не работает: пробуем открыть Chrome, иначе показываем подсказку.
- dl.addEventListener('click',e=>{e.preventDefault();
-  if(android){let gone=false;const h=()=>{gone=true};addEventListener('blur',h,{once:true});document.addEventListener('visibilitychange',h,{once:true});
-   try{location.href='intent://'+SITE+'?install=1#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://'+SITE+'?install=1')+';end'}catch(x){}
-   setTimeout(()=>{if(!gone)ov.hidden=false},900)}
-  else ov.hidden=false});
+ // Внутри TikTok установка не работает и переход в Chrome блокируется: показываем подсказку.
+ dl.addEventListener('click',e=>{e.preventDefault();ov.hidden=false});
  document.getElementById('h').hidden=false;
 }
 document.getElementById('ovx').onclick=()=>{ov.hidden=true};
