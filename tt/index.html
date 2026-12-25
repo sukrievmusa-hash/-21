@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кухни и шкафы 3D — визуализатор для мастеров</title>
+<meta name="description" content="Покажите клиенту кухню в 3D прямо на замере. Смета и КП в PDF. 3 дня бесплатно.">
+<meta name="theme-color" content="#14110f">
+<meta property="og:title" content="Кухни и шкафы 3D">
+<meta property="og:description" content="Кухня в 3D прямо на замере. Смета и КП в PDF.">
+<meta property="og:image" content="https://jazylam.kz/tt/s1.jpg">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#14110f;color:#f3efe6;min-height:100dvh;-webkit-font-smoothing:antialiased}
+.w{max-width:460px;margin:0 auto;padding:28px 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.ic{width:104px;height:104px;border-radius:26px;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06)}
+h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.sub{color:#bdb4a7;font-size:16px;line-height:1.45;max-width:360px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;width:100vw;max-width:460px;padding:4px 18px 8px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip img{flex:none;width:58%;aspect-ratio:9/16;border-radius:18px;scroll-snap-align:center;border:1px solid #2c2620;object-fit:cover;background:#1c1815}
+.btns{display:grid;gap:10px;width:100%}
+.b{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:16px;font-size:17px;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.b svg{width:22px;height:22px}
+.pri{background:#eda041;color:#24150a;box-shadow:0 10px 28px rgba(237,160,65,.28)}
+.sec{background:#221d19;color:#f3efe6;border:1px solid #3a322b}
+.pts{list-style:none;padding:0;display:grid;gap:8px;width:100%;text-align:left}
+.pts li{display:flex;gap:10px;align-items:flex-start;background:#1c1815;border:1px solid #2c2620;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.35}
+.pts b{color:#eda041;font-size:18px;line-height:1}
+.hint{font-size:13px;color:#8f877c;line-height:1.4}
+.hint[hidden]{display:none}
+.badge{display:inline-block;background:rgba(237,160,65,.14);color:#eda041;border-radius:30px;padding:6px 12px;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<main class="w">
+ <img class="ic" src="icon.png" alt="Кухни и шкафы 3D" width="104" height="104">
+ <h1>Кухни и шкафы 3D</h1>
+ <p class="sub">Покажите клиенту кухню в 3D прямо на замере: стили, фасады, плитка, подсветка. Смета и КП в PDF считаются сами.</p>
+ <span class="badge">3 дня всё открыто бесплатно</span>
+ <div class="btns">
+  <a class="b pri" id="dl" href="https://sukrievmusa-hash.github.io/kuhni-viz/?install=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>Скачать приложение</a>
+  <a class="b sec" id="op" href="https://sukrievmusa-hash.github.io/kuhni-viz/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>Открыть сайт</a>
+ </div>
+ <p class="hint" id="h" hidden>Если кнопка не сработала, нажмите ⋮ вверху и выберите «Открыть в браузере».</p>
+ <div class="strip">
+  <img src="s1.jpg" alt="Кухня в 3D" loading="lazy"><img src="s2.jpg" alt="Стиль лофт" loading="lazy"><img src="s3.jpg" alt="Вечерняя подсветка" loading="lazy"><img src="s4.jpg" alt="КП клиенту" loading="lazy">
+ </div>
+ <ul class="pts">
+  <li><b>1</b>Вводите размеры комнаты</li>
+  <li><b>2</b>Жмёте «Собрать кухню», и она уже в 3D</li>
+  <li><b>3</b>Меняете стиль одним касанием и отправляете клиенту КП</li>
+ </ul>
+ <p class="hint">Для мастеров кухонь и шкафов на заказ</p>
+</main>
+<script>
+// Ссылка на Google Play: вписать, когда приложение опубликуют.
+const PLAY='';
+const SITE='sukrievmusa-hash.github.io/kuhni-viz/';
+const ua=navigator.userAgent,android=/Android/i.test(ua),inApp=/TikTok|musical_ly|Bytedance|BytedanceWebview|Instagram|FBAN|FBAV/i.test(ua);
+const dl=document.getElementById('dl'),op=document.getElementById('op');
+if(PLAY&&android)dl.href=PLAY;
+else if(android&&inApp){
+ // Из TikTok открываем сразу в Chrome: внутри TikTok приложение не установить.
+ dl.href='intent://'+SITE+'?install=1#Intent;scheme=https;package=com.android.chrome;end';
+ op.href='intent://'+SITE+'#Intent;scheme=https;package=com.android.chrome;end';
+ document.getElementById('h').hidden=false;
+}else if(inApp)document.getElementById('h').hidden=false;
+</script>
+</body>
+</html>
